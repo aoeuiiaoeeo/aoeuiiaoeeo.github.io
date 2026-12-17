@@ -1,0 +1,3656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioteca de Estudio para Guitarra — Néstor Crespo &amp; Don Latarski</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-card: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #9a3412;
+      --accent-soft: #fff7ed;
+    }
+
+    body {
+      font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 17px;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tab {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Tarjetas editoriales */
+    .lesson-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Sin recuadros alrededor de cada diagrama */
+    .diagram-box {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0.25rem 0.15rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      max-width: 285px;
+      height: auto;
+      display: block;
+    }
+
+    /* Parte I: Cuadrícula 3 arriba + 2 abajo centradas */
+    .formulas-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1.25rem 1rem;
+      align-items: start;
+    }
+
+    @media (min-width: 640px) {
+      .formulas-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 768px) {
+      .formulas-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .formulas-grid > .diagram-box:nth-child(1) { grid-column: 1 / span 2; }
+      .formulas-grid > .diagram-box:nth-child(2) { grid-column: 3 / span 2; }
+      .formulas-grid > .diagram-box:nth-child(3) { grid-column: 5 / span 2; }
+      .formulas-grid > .diagram-box:nth-child(4) { grid-column: 2 / span 2; }
+      .formulas-grid > .diagram-box:nth-child(5) { grid-column: 4 / span 2; }
+    }
+
+    /* Parte II (Don Latarski): Filas de 3 columnas (Acorde -> Arpegio -> Escala) */
+    .latarski-row {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1.25rem;
+      padding: 1rem 0;
+      border-bottom: 1px dashed #cbd5e1;
+      align-items: start;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .latarski-row:last-child {
+      border-bottom: none;
+    }
+
+    @media (min-width: 768px) {
+      .latarski-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .latarski-row .diagram-box svg {
+      max-width: 265px;
+    }
+
+    /* Contenedores de pentagramas y TABs */
+    .staff-container {
+      width: 100%;
+      overflow-x: auto;
+      padding: 0.25rem 0;
+    }
+
+    .staff-container svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .tab-block {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #1e293b;
+      white-space: pre;
+    }
+
+    .fretboard-full-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 0.75rem 0.5rem;
+    }
+
+    .fretboard-full-wrap svg {
+      min-width: 1080px;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .part-hidden {
+      display: none !important;
+    }
+
+    .avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Sidebar colapsable en escritorio y móvil */
+    .sidebar-panel {
+      width: 280px;
+      flex-shrink: 0;
+      transition: margin-left 0.2s ease, transform 0.2s ease;
+    }
+
+    body.sidebar-collapsed .sidebar-panel {
+      display: none;
+    }
+
+    /* ==================== MODO OSCURO MIDNIGHT OLED ==================== */
+    body.oled-mode {
+      --bg-page: #000000;
+      --bg-card: #070b14;
+      --bg-subtle: #0d1424;
+      --border-card: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #fbbf24;
+      --accent-soft: #1a1207;
+      background-color: #000000;
+      color: #f1f5f9;
+    }
+
+    body.oled-mode .lesson-card {
+      background-color: #070b14;
+      border-color: #1e293b;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    body.oled-mode aside#sidebar {
+      background-color: #050811 !important;
+      border-color: #1e293b !important;
+    }
+
+    body.oled-mode .bg-white {
+      background-color: #0b1120 !important;
+    }
+
+    body.oled-mode .bg-slate-50,
+    body.oled-mode .bg-slate-100 {
+      background-color: #0d1424 !important;
+    }
+
+    body.oled-mode .bg-slate-200 {
+      background-color: #162033 !important;
+    }
+
+    body.oled-mode .bg-amber-50,
+    body.oled-mode .bg-amber-50\/70 {
+      background-color: #1a1207 !important;
+    }
+
+    body.oled-mode .border-slate-200,
+    body.oled-mode .border-slate-300 {
+      border-color: #1e293b !important;
+    }
+
+    body.oled-mode .border-amber-200,
+    body.oled-mode .border-amber-300 {
+      border-color: #78350f !important;
+    }
+
+    body.oled-mode .text-slate-900,
+    body.oled-mode .text-slate-800 {
+      color: #f8fafc !important;
+    }
+
+    body.oled-mode .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+
+    body.oled-mode .text-slate-600,
+    body.oled-mode .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+
+    body.oled-mode .text-amber-900,
+    body.oled-mode .text-amber-800,
+    body.oled-mode .text-amber-700 {
+      color: #fbbf24 !important;
+    }
+
+    body.oled-mode .tab-block {
+      background-color: #04070e;
+      border-color: #1e293b;
+      color: #e2e8f0;
+    }
+
+    body.oled-mode .latarski-row {
+      border-bottom-color: #1e293b;
+    }
+
+    body.oled-mode select,
+    body.oled-mode input[type="text"] {
+      background-color: #0b1120 !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+
+    body.oled-mode table th {
+      background-color: #0f172a !important;
+      color: #fbbf24 !important;
+      border-color: #1e293b !important;
+    }
+
+    body.oled-mode table td {
+      border-color: #1e293b !important;
+    }
+
+    body.oled-mode .sidebar-link:hover {
+      background-color: #111a2e !important;
+      color: #fbbf24 !important;
+    }
+
+    body.oled-mode .sidebar-link-active {
+      background-color: #1f160a !important;
+      color: #fbbf24 !important;
+      border-left-color: #fbbf24 !important;
+    }
+
+    /* ==================== IMPRESIÓN / EXPORTAR PDF ==================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 13.5px !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: flex !important;
+      }
+
+      .lesson-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0.4rem 0 !important;
+        margin-bottom: 1rem !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .lesson-card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .formulas-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+      }
+      .formulas-grid > .diagram-box:nth-child(1) { grid-column: 1 / span 2 !important; }
+      .formulas-grid > .diagram-box:nth-child(2) { grid-column: 3 / span 2 !important; }
+      .formulas-grid > .diagram-box:nth-child(3) { grid-column: 5 / span 2 !important; }
+      .formulas-grid > .diagram-box:nth-child(4) { grid-column: 2 / span 2 !important; }
+      .formulas-grid > .diagram-box:nth-child(5) { grid-column: 4 / span 2 !important; }
+
+      .latarski-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+        padding: 0.45rem 0 !important;
+      }
+
+      .diagram-box svg {
+        max-width: 210px !important;
+      }
+
+      .tab-block {
+        font-size: 10.5px !important;
+        background: #ffffff !important;
+      }
+
+      #mainContent {
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== BARRA SUPERIOR FIJA ==================== -->
+  <header class="no-print sticky top-0 z-40 bg-slate-950 text-white border-b border-slate-800 shadow-md">
+    <div class="w-full px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Izquierda: Menú + Título -->
+      <div class="flex items-center gap-3">
+        <button id="toggleSidebarBtn" type="button" aria-label="Mostrar u ocultar menú lateral"
+          class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight text-white">Biblioteca de Estudio para Guitarra</h1>
+          <p id="headerSubtitle" class="text-xs text-slate-400 leading-tight">Parte I: Escalas &amp; Arpegios (Néstor Crespo) · 20 Lecciones + 55 Tracks</p>
+        </div>
+      </div>
+
+      <!-- Derecha: Selector de Parte + Vista + OLED + Imprimir -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Selector de Parte -->
+        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-700 text-xs font-bold">
+          <button id="btnPart1" type="button" class="px-2.5 py-1.5 rounded-md transition bg-amber-700 text-white shadow-sm">
+            Parte I: Néstor Crespo
+          </button>
+          <button id="btnPart2" type="button" class="px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white">
+            Parte II: Don Latarski
+          </button>
+          <button id="btnPart3" type="button" class="px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white">
+            Diapasón Completo
+          </button>
+        </div>
+
+        <!-- Selector Completo / Actual -->
+        <div id="viewModeGroup" class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-700 text-xs font-bold">
+          <button id="btnViewAll" type="button" class="px-2.5 py-1.5 rounded-md transition bg-slate-700 text-white">Completo</button>
+          <button id="btnViewSingle" type="button" class="px-2.5 py-1.5 rounded-md transition text-slate-400 hover:text-white">Actual</button>
+        </div>
+
+        <!-- Botón Midnight OLED -->
+        <button id="toggleOledBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+          🌙 Midnight OLED
+        </button>
+
+        <!-- Botón Imprimir / PDF -->
+        <button id="printPdfBtn" type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-sm transition inline-flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          <span>Imprimir / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CUERPO PRINCIPAL (ANCHO COMPLETO) ==================== -->
+  <div class="flex flex-1 w-full">
+
+    <!-- MENÚ LATERAL ANCLADO A LA IZQUIERDA -->
+    <aside id="sidebar" class="no-print sidebar-panel bg-white border-r border-slate-200 sticky top-[62px] h-[calc(100vh-62px)] overflow-y-auto p-4">
+      <div class="mb-3">
+        <label for="quickJumpSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Salto Rápido</label>
+        <select id="quickJumpSelect" class="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-600"></select>
+      </div>
+      <nav id="sidebarLinks" class="space-y-0.5 text-sm"></nav>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO FLUIDA -->
+    <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+
+      <!-- ==================== PARTE I: NÉSTOR CRESPO ==================== -->
+      <div id="part1Container" class="w-full max-w-[1560px] mx-auto">
+        <!-- Portada Parte I -->
+        <section id="sec-cover" class="lesson-card" data-part="1">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-l-4 border-amber-700 pl-5 py-1 mb-5">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-amber-700 mb-1">Parte I · Serie 20 &amp; 20 · Cuaderno de Trabajo para Guitarra</p>
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">ESCALAS &amp; ARPEGIOS</h2>
+              <p id="crespoCoverSubtitle" class="text-base text-slate-600 mt-1">Basado en la obra original de <strong>Néstor Crespo</strong> — Edición Completa Adaptada en <strong>Do (C)</strong></p>
+            </div>
+            <div class="no-print flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+              <label for="crespoKeySelect" class="text-xs font-bold uppercase tracking-wider text-slate-600">Tonalidad:</label>
+              <select id="crespoKeySelect" class="text-sm font-bold text-amber-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-amber-600"></select>
+            </div>
+          </div>
+
+          <div id="crespoStudyNote" class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 mb-5">
+            <strong>Cómo estudiar este cuaderno:</strong> Todos los diagramas, pentagramas y tablaturas están adaptados a la tonalidad de <strong>Do (C)</strong> (puedes transponerlos arriba a cualquiera de las 12 tonalidades). Practica cada ejercicio primero en la <strong>Fórmula 1</strong> con metrónomo (respetando los rangos de BPM indicados) y luego transpórtalo a las cuatro fórmulas restantes, enlazando siempre por nota común o vecina.
+          </div>
+
+          <!-- Panel Interactivo Global (Afinación + Resaltado de Intervalos) -->
+          <div id="interactivePanelPart1" class="no-print mb-5"></div>
+          <div id="printMetaPart1" class="print-only hidden items-center justify-between text-xs border-y border-slate-300 py-2 mb-4"></div>
+
+          <!-- Índice visual rápido -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">Bloque 1 · Fundamentos</h3>
+              <p class="text-xs text-slate-600">L1 Mayor y Menor Antigua · L2 Arpegios Maj7 y 7 · L3 Arpegios m7 y ø · L4 Pentatónicas · L5 Blues · L6 Tríadas M/m · L7 Tríadas Aug/Dim.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">Bloque 2 · Modos Griegos</h3>
+              <p class="text-xs text-slate-600">L8 Dórica y Mixolidia · L9 Lidia y Frigia · L10 Locria + Cuadro Resumen de los 7 Modos Griegos.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">Bloque 3 · Menor Arm. y Mel.</h3>
+              <p class="text-xs text-slate-600">L11 Menor Armónica y Melódica · L12 Arpegios Δ(5+) y mΔ · L13 Lidia b7 · L14 Alterada · L15 Dórica b2 y Lidia Aug · L16 Mixolidia b6 y Locria #2.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">Bloque 4 · Simétricas y Tracks</h3>
+              <p class="text-xs text-slate-600">L17 Disminuida · L18 Dominante Disminuida + Cuadro Simétricas · L19 Tonal y Tonal Aumentada · L20 Cuadro Maestro + 55 Tracks.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contenedor dinámico de Lecciones 1–20 + Apéndice -->
+        <div id="crespoLessonsRoot"></div>
+      </div>
+
+      <!-- ==================== PARTE II: DON LATARSKI ==================== -->
+      <div id="part2Container" class="part-hidden w-full max-w-[1560px] mx-auto">
+        <section id="sec-latarski-cover" class="lesson-card" data-part="2">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-l-4 border-amber-700 pl-5 py-1 mb-5">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-amber-700 mb-1">Parte II · The Progressive Guitarist Series (1990)</p>
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">ARPEGGIOS FOR GUITAR</h2>
+              <p class="text-base text-slate-600 mt-1">Adaptación fiel de la obra de <strong>Don Latarski</strong> — 37 Tipos de Acorde (Acorde → Arpegio → Escala / Modo)</p>
+            </div>
+            <div class="no-print flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+              <label for="latarskiKeySelect" class="text-xs font-bold uppercase tracking-wider text-slate-600">Tonalidad:</label>
+              <select id="latarskiKeySelect" class="text-sm font-bold text-amber-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-amber-600"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5 text-sm">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <h3 class="font-bold text-slate-900 mb-1">1. Forma de Acorde</h3>
+              <p class="text-xs text-slate-600">Voicing tocable en una nota por cuerda. Las cuerdas con <strong>X</strong> sobre la línea superior se silencian o no se pulsan.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <h3 class="font-bold text-slate-900 mb-1">2. Arpegio (El Puente)</h3>
+              <p class="text-xs text-slate-600">Todas las notas del acorde en la misma ventana de 5 trastes, delineando la armonía con saltos interválicos.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <h3 class="font-bold text-slate-900 mb-1">3. Escala / Modo</h3>
+              <p class="text-xs text-slate-600">El patrón completo de escala o modo jazzístico emparejado por Latarski en esa misma posición del diapasón.</p>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 mb-5">
+            <strong>Método de práctica (de izquierda a derecha):</strong> Toca primero la <strong>Forma de Acorde</strong>, inmediatamente después su <strong>Arpegio</strong> y por último la <strong>Escala / Modo</strong> completa en las 5 formas móviles. La cápsula en ámbar (tónica seleccionada) es tu nota de referencia para transportar cada figura a cualquier traste.
+          </div>
+
+          <div id="interactivePanelPart2" class="no-print mb-5"></div>
+          <div id="printMetaPart2" class="print-only hidden items-center justify-between text-xs border-y border-slate-300 py-2 mb-4"></div>
+
+          <!-- Índice agrupado de los 37 acordes -->
+          <div id="latarskiIndexGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- Contenedor dinámico de las 37 fichas -->
+        <div id="latarskiChordsRoot"></div>
+      </div>
+
+      <!-- ==================== PARTE III: DIAPASÓN COMPLETO ==================== -->
+      <div id="part3Container" class="part-hidden w-full max-w-[1560px] mx-auto">
+        <section id="sec-fretboard-explorer" class="lesson-card" data-part="3">
+          <div class="border-l-4 border-amber-700 pl-5 py-1 mb-5">
+            <p class="text-xs font-bold uppercase tracking-widest text-amber-700 mb-1">Parte III · Visualizador Interactivo del Mástil (Trastes 0 a 22)</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">DIAPASÓN COMPLETO</h2>
+            <p class="text-base text-slate-600 mt-1">Explora sobre todo el mástil las <strong>5 fórmulas</strong> de Néstor Crespo, las <strong>3 divisiones</strong> de Don Latarski o construye <strong>Acordes y Progresiones</strong> (cuerda abierta, tríadas, barra y séptima) con líneas automáticas.</p>
+          </div>
+
+          <div id="interactivePanelPart3" class="no-print mb-5"></div>
+          <div id="printMetaPart3" class="print-only hidden items-center justify-between text-xs border-y border-slate-300 py-2 mb-4"></div>
+
+          <!-- Controles del visualizador -->
+          <div id="fretboardControls" class="no-print bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 space-y-4"></div>
+
+          <!-- Escenario del diapasón y pentagrama -->
+          <div id="fretboardStage"></div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =========================================================================
+       1. CONSTANTES MUSICALES, 7 AFINACIONES Y ESTADO GLOBAL
+       ========================================================================= */
+    const TUNINGS = [
+      { id: 'standard',   name: 'Standard',       strings: ['E', 'A', 'D', 'G', 'B', 'e'],    midi: [40, 45, 50, 55, 59, 64] },
+      { id: 'drop_d',     name: 'Drop D',         strings: ['D', 'A', 'D', 'G', 'B', 'e'],    midi: [38, 45, 50, 55, 59, 64] },
+      { id: 'half_down',  name: 'Half-Step Down', strings: ['Eb','Ab','Db','Gb','Bb','eb'],   midi: [39, 44, 49, 54, 58, 63] },
+      { id: 'd_standard', name: 'D Standard',     strings: ['D', 'G', 'C', 'F', 'A', 'd'],    midi: [38, 43, 48, 53, 57, 62] },
+      { id: 'drop_c',     name: 'Drop C',         strings: ['C', 'G', 'C', 'F', 'A', 'd'],    midi: [36, 43, 48, 53, 57, 62] },
+      { id: 'open_d',     name: 'Open D',         strings: ['D', 'A', 'D', 'F#','A', 'd'],    midi: [38, 45, 50, 54, 57, 62] },
+      { id: 'open_g',     name: 'Open G',         strings: ['D', 'G', 'D', 'G', 'B', 'd'],    midi: [38, 43, 50, 55, 59, 62] }
+    ];
+
+    const LATARSKI_KEYS = [
+      { pc: 0,  sym: 'C',  name: 'Do (C)',        preferFlats: true  },
+      { pc: 1,  sym: 'Db', name: 'Reb (Db / C#)', preferFlats: true  },
+      { pc: 2,  sym: 'D',  name: 'Re (D)',        preferFlats: false },
+      { pc: 3,  sym: 'Eb', name: 'Mib (Eb)',      preferFlats: true  },
+      { pc: 4,  sym: 'E',  name: 'Mi (E)',        preferFlats: false },
+      { pc: 5,  sym: 'F',  name: 'Fa (F)',        preferFlats: true  },
+      { pc: 6,  sym: 'F#', name: 'Fa# (F# / Gb)', preferFlats: false },
+      { pc: 7,  sym: 'G',  name: 'Sol (G)',       preferFlats: false },
+      { pc: 8,  sym: 'Ab', name: 'Lab (Ab)',      preferFlats: true  },
+      { pc: 9,  sym: 'A',  name: 'La (A)',        preferFlats: false },
+      { pc: 10, sym: 'Bb', name: 'Sib (Bb)',      preferFlats: true  },
+      { pc: 11, sym: 'B',  name: 'Si (B)',        preferFlats: false }
+    ];
+
+    const NOTE_SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const NOTE_FLATS  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+    let currentTuningId = 'standard';
+    let STRING_NAMES = [...TUNINGS[0].strings];
+    let STRING_OPEN_MIDI = [...TUNINGS[0].midi];
+
+    let activePart = 1;           // 1: Crespo, 2: Latarski, 3: Diapasón Completo
+    let viewMode = 'all';         // 'all' | 'single'
+    let currentCrespoKeyPc = 0;   // Do (C)
+    let currentLatarskiKeyPc = 0; // Do (C)
+    let oledMode = false;
+    let showL20Answers = false;
+
+    const currentSectionByPart = {
+      1: 'sec-cover',
+      2: 'sec-latarski-cover',
+      3: 'sec-fretboard-explorer'
+    };
+
+    const highlightIntervals = {
+      third: false,
+      fifth: false,
+      seventh: false
+    };
+
+    function applyTuning(tuningId) {
+      const t = TUNINGS.find(x => x.id === tuningId) || TUNINGS[0];
+      currentTuningId = t.id;
+      STRING_NAMES = [...t.strings];
+      STRING_OPEN_MIDI = [...t.midi];
+    }
+
+    function pcToNote(pc, preferFlats = true) {
+      const idx = ((pc % 12) + 12) % 12;
+      return preferFlats ? NOTE_FLATS[idx] : NOTE_SHARPS[idx];
+    }
+
+    function toRoman(n) {
+      if (n <= 0) return '0';
+      const map = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+      let rem = n, out = '';
+      for (const [v, s] of map) {
+        while (rem >= v) { out += s; rem -= v; }
+      }
+      return out;
+    }
+
+    function getSvgTheme() {
+      if (oledMode) {
+        return {
+          neckBg: '#090e1a',
+          neckBorder: '#334155',
+          nut: '#e2e8f0',
+          fretLine: '#334155',
+          stringLine: '#64748b',
+          ink: '#f8fafc',
+          inkStrong: '#ffffff',
+          muted: '#94a3b8',
+          mutedX: '#f87171',
+          accent: '#fbbf24',
+          pillBg: '#0f172a',
+          pillStroke: '#64748b',
+          pillText: '#f8fafc',
+          rootFill: '#b45309',
+          rootStroke: '#fbbf24',
+          dotLight: '#1e293b',
+          dot12: '#334155',
+          hlWinFill: '#f59e0b',
+          hlWinOpacity: '0.14',
+          hlWinStroke: '#fbbf24',
+          staffLine: '#475569',
+          staffInk: '#f1f5f9',
+          staffAccent: '#fbbf24'
+        };
+      }
+      return {
+        neckBg: '#ffffff',
+        neckBorder: '#cbd5e1',
+        nut: '#0f172a',
+        fretLine: '#94a3b8',
+        stringLine: '#64748b',
+        ink: '#0f172a',
+        inkStrong: '#0f172a',
+        muted: '#475569',
+        mutedX: '#b91c1c',
+        accent: '#9a3412',
+        pillBg: '#ffffff',
+        pillStroke: '#334155',
+        pillText: '#111827',
+        rootFill: '#9a3412',
+        rootStroke: '#7c2d12',
+        dotLight: '#e2e8f0',
+        dot12: '#cbd5e1',
+        hlWinFill: '#fef3c7',
+        hlWinOpacity: '0.55',
+        hlWinStroke: '#b45309',
+        staffLine: '#64748b',
+        staffInk: '#0f172a',
+        staffAccent: '#9a3412'
+      };
+    }
+
+    function getIntervalCategory(deg) {
+      if (!deg) return 'other';
+      const d = String(deg).trim();
+      if (d === '1' || d === 'T') return 'root';
+      if (d === '3' || d === 'b3' || d === '#2') return 'third';
+      if (d === '5' || d === 'b5' || d === '#5') return 'fifth';
+      if (d === '7' || d === 'b7' || d === 'bb7' || d === 'maj7') return 'seventh';
+      return 'other';
+    }
+
+    function getNotePillColors(deg, isRoot) {
+      const th = getSvgTheme();
+      if (isRoot) {
+        return { fill: th.rootFill, stroke: th.rootStroke, textFill: '#ffffff' };
+      }
+      const cat = getIntervalCategory(deg);
+      if (cat === 'third' && highlightIntervals.third) {
+        return { fill: '#1d4ed8', stroke: '#1e40af', textFill: '#ffffff' };
+      }
+      if (cat === 'fifth' && highlightIntervals.fifth) {
+        return { fill: '#047857', stroke: '#065f46', textFill: '#ffffff' };
+      }
+      if (cat === 'seventh' && highlightIntervals.seventh) {
+        return { fill: '#6d28d9', stroke: '#5b21b6', textFill: '#ffffff' };
+      }
+      return { fill: th.pillBg, stroke: th.pillStroke, textFill: th.pillText };
+    }
+
+    /* =========================================================================
+       2. UTILIDADES DE TRANSPOSICIÓN Y VENTANAS DE 5 FÓRMULAS
+       ========================================================================= */
+    function buildTransposedTones(pairs, rootPc, preferFlats = true) {
+      return pairs.map(([semi, deg]) => {
+        const pc = ((rootPc + semi) % 12 + 12) % 12;
+        return { semi, deg, pc, note: pcToNote(pc, preferFlats) };
+      });
+    }
+
+    function transposeCrespoTones(tones, rootPc) {
+      const keyObj = LATARSKI_KEYS.find(k => k.pc === rootPc) || LATARSKI_KEYS[0];
+      return tones.map(t => {
+        const pc = ((rootPc + t.semi) % 12 + 12) % 12;
+        return {
+          semi: t.semi,
+          deg: t.deg,
+          pc,
+          note: rootPc === 0 ? t.note : pcToNote(pc, keyObj.preferFlats)
+        };
+      });
+    }
+
+    function transposeCrespoChordLabel(chordStr, keySym) {
+      if (!chordStr) return keySym;
+      return chordStr.replace(/\bC(?![a-z])/g, keySym);
+    }
+
+    function getCrespoWindowsForKey(rootPc) {
+      // Base C en afinación estándar: [2,6], [4,8], [7,11], [9,13], [12,16]
+      const base = [2, 4, 7, 9, 12];
+      // Ajuste por afinación respecto a E estándar (MIDI 40)
+      const tuningDelta = 40 - STRING_OPEN_MIDI[0];
+      const shift = rootPc + tuningDelta;
+      const wins = base.map(s => {
+        let start = s + shift;
+        while (start < 1) start += 12;
+        while (start > 15) start -= 12;
+        return [start, start + 4];
+      });
+      wins.sort((a, b) => a[0] - b[0]);
+      return wins;
+    }
+
+    function getWindowNotes(tones, startFret, endFret, rootPc) {
+      const byPc = new Map();
+      tones.forEach(t => {
+        if (!byPc.has(t.pc)) byPc.set(t.pc, t);
+      });
+      const list = [];
+      for (let s = 0; s < 6; s++) {
+        for (let f = startFret; f <= endFret; f++) {
+          const midi = STRING_OPEN_MIDI[s] + f;
+          const pc = ((midi % 12) + 12) % 12;
+          if (byPc.has(pc)) {
+            const info = byPc.get(pc);
+            list.push({
+              string: s,
+              fret: f,
+              midi,
+              pc,
+              deg: info.deg,
+              note: info.note,
+              isRoot: pc === rootPc
+            });
+          }
+        }
+      }
+      return list;
+    }
+
+    /* =========================================================================
+       3. MOTOR DE NOTACIÓN MUSICAL EN PENTAGRAMA SVG
+       ========================================================================= */
+    const DIATONIC_MAP = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+
+    function parseNoteName(noteStr) {
+      const letter = noteStr[0];
+      const acc = noteStr.slice(1); // '', '#', 'b'
+      return { letter, acc };
+    }
+
+    // Convierte MIDI (sonido real de guitarra) a paso diatónico en clave de Sol escrita (1 octava arriba)
+    // E4 (línea inferior del pentagrama) = paso 30 (4*7 + 2)
+    function midiAndNameToStaffStep(midi, noteName) {
+      const writtenMidi = midi + 12;
+      const { letter, acc } = parseNoteName(noteName);
+      const basePc = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[letter] ?? 0;
+      const accOff = acc === '#' ? 1 : (acc === 'b' ? -1 : 0);
+      const oct = Math.round((writtenMidi - (basePc + accOff)) / 12) - 1;
+      const step = oct * 7 + DIATONIC_MAP[letter];
+      return { step, acc };
+    }
+
+    function drawTrebleClef(x, yTop, staffGap, color) {
+      // Clave de Sol estilizada y legible usando símbolo Unicode musical con ajuste preciso
+      const yBase = yTop + staffGap * 3.35;
+      return `<text x="${x}" y="${yBase}" font-family="'Crimson Pro', Georgia, serif" font-size="${staffGap * 5.2}" fill="${color}" style="user-select:none;">&#119070;</text>`;
+    }
+
+    function renderStructureStaffSVG(tones, chordLabel, chordDegsSet, rootPc) {
+      const th = getSvgTheme();
+      const serifFont = "'Crimson Pro', Georgia, serif";
+      const staffGap = 9;
+      const marginLeft = 14;
+      const yTop = 30;
+      const yE4 = yTop + 4 * staffGap; // Línea inferior (E4 = step 30)
+      const stepToY = (step) => yE4 - (step - 30) * (staffGap / 2);
+
+      const nCount = tones.length;
+      const noteStepX = Math.max(54, Math.min(76, 620 / Math.max(1, nCount)));
+      const width = Math.max(460, 92 + nCount * noteStepX + 30);
+      const height = 104;
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+
+      // Cifrado arriba a la izquierda
+      svg += `<text x="${marginLeft + 4}" y="16" font-family="${serifFont}" font-size="13" font-weight="800" fill="${th.staffAccent}">${chordLabel}</text>`;
+
+      // 5 líneas del pentagrama
+      for (let i = 0; i < 5; i++) {
+        const y = yTop + i * staffGap;
+        svg += `<line x1="${marginLeft}" y1="${y}" x2="${width - 14}" y2="${y}" stroke="${th.staffLine}" stroke-width="1"/>`;
+      }
+
+      // Barra inicial y doble barra final
+      svg += `<line x1="${marginLeft}" y1="${yTop}" x2="${marginLeft}" y2="${yE4}" stroke="${th.staffInk}" stroke-width="1.5"/>`;
+      svg += `<line x1="${width - 19}" y1="${yTop}" x2="${width - 19}" y2="${yE4}" stroke="${th.staffInk}" stroke-width="1"/>`;
+      svg += `<line x1="${width - 14}" y1="${yTop}" x2="${width - 14}" y2="${yE4}" stroke="${th.staffInk}" stroke-width="2.6"/>`;
+
+      svg += drawTrebleClef(marginLeft + 4, yTop, staffGap, th.staffInk);
+
+      // Notas ordenadas desde C4 escrita (MIDI real 48 + rootPc)
+      const baseMidi = 48 + rootPc;
+      tones.forEach((t, idx) => {
+        const cx = 78 + idx * noteStepX;
+        const midi = baseMidi + t.semi;
+        const { step, acc } = midiAndNameToStaffStep(midi, t.note);
+        const cy = stepToY(step);
+        const isRoot = t.semi === 0;
+        const isChordTone = isRoot || (chordDegsSet && chordDegsSet.has(t.deg));
+
+        // Líneas adicionales
+        if (step <= 28) {
+          for (let ls = 28; ls >= step; ls -= 2) {
+            const ly = stepToY(ls);
+            svg += `<line x1="${cx - 10}" y1="${ly}" x2="${cx + 10}" y2="${ly}" stroke="${th.staffLine}" stroke-width="1"/>`;
+          }
+        }
+        if (step >= 40) {
+          for (let ls = 40; ls <= step; ls += 2) {
+            const ly = stepToY(ls);
+            svg += `<line x1="${cx - 10}" y1="${ly}" x2="${cx + 10}" y2="${ly}" stroke="${th.staffLine}" stroke-width="1"/>`;
+          }
+        }
+
+        // Alteración
+        if (acc) {
+          const sym = acc === '#' ? '♯' : '♭';
+          svg += `<text x="${cx - 13}" y="${cy + 4}" font-family="${serifFont}" font-size="13" font-weight="700" fill="${isRoot ? th.staffAccent : th.staffInk}">${sym}</text>`;
+        }
+
+        // Cabeza de nota: blanca para notas del acorde, negra para tensiones
+        if (isChordTone) {
+          svg += `<ellipse cx="${cx}" cy="${cy}" rx="6.2" ry="4.4" transform="rotate(-14 ${cx} ${cy})" fill="${isRoot ? th.staffAccent : th.neckBg}" stroke="${isRoot ? th.staffAccent : th.staffInk}" stroke-width="1.8"/>`;
+        } else {
+          svg += `<ellipse cx="${cx}" cy="${cy}" rx="5.8" ry="4.2" transform="rotate(-14 ${cx} ${cy})" fill="${th.staffInk}"/>`;
+        }
+
+        // Etiqueta grado·nota debajo
+        svg += `<text x="${cx}" y="${height - 10}" text-anchor="middle" font-family="${serifFont}" font-size="11.5" font-weight="${isRoot ? 800 : 600}" fill="${isRoot ? th.staffAccent : th.muted}">${t.deg}·${t.note}</text>`;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function renderExerciseStaffSVG(events, opts = {}) {
+      const th = getSvgTheme();
+      const serifFont = "'Crimson Pro', Georgia, serif";
+      const staffGap = 8.5;
+      const marginLeft = 14;
+      const yTop = 24;
+      const yE4 = yTop + 4 * staffGap;
+      const stepToY = (step) => yE4 - (step - 30) * (staffGap / 2);
+
+      const groupSize = opts.triplet ? 3 : 4;
+      const maxNotes = Math.min(events.length, 24);
+      const slice = events.slice(0, maxNotes);
+      const stepX = 32;
+      const width = Math.max(460, 74 + slice.length * stepX + 24);
+      const height = 86;
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+
+      // 5 líneas
+      for (let i = 0; i < 5; i++) {
+        const y = yTop + i * staffGap;
+        svg += `<line x1="${marginLeft}" y1="${y}" x2="${width - 14}" y2="${y}" stroke="${th.staffLine}" stroke-width="0.95"/>`;
+      }
+      svg += `<line x1="${marginLeft}" y1="${yTop}" x2="${marginLeft}" y2="${yE4}" stroke="${th.staffInk}" stroke-width="1.4"/>`;
+      svg += `<line x1="${width - 14}" y1="${yTop}" x2="${width - 14}" y2="${yE4}" stroke="${th.staffInk}" stroke-width="2"/>`;
+      svg += drawTrebleClef(marginLeft + 3, yTop, staffGap, th.staffInk);
+
+      const coords = slice.map((ev, i) => {
+        const cx = 66 + i * stepX;
+        const { step, acc } = midiAndNameToStaffStep(ev.midi, ev.note);
+        const cy = stepToY(step);
+        return { cx, cy, step, acc, isRoot: ev.isRoot };
+      });
+
+      // Dibujar notas y plicas agrupadas
+      for (let g = 0; g < coords.length; g += groupSize) {
+        const grp = coords.slice(g, Math.min(coords.length, g + groupSize));
+        const avgStep = grp.reduce((s, n) => s + n.step, 0) / grp.length;
+        const stemsUp = avgStep < 34;
+        const beamY = stemsUp
+          ? Math.min(...grp.map(n => n.cy)) - 22
+          : Math.max(...grp.map(n => n.cy)) + 22;
+
+        grp.forEach(n => {
+          // Líneas adicionales
+          if (n.step <= 28) {
+            for (let ls = 28; ls >= n.step; ls -= 2) {
+              const ly = stepToY(ls);
+              svg += `<line x1="${n.cx - 8}" y1="${ly}" x2="${n.cx + 8}" y2="${ly}" stroke="${th.staffLine}" stroke-width="0.95"/>`;
+            }
+          }
+          if (n.step >= 40) {
+            for (let ls = 40; ls <= n.step; ls += 2) {
+              const ly = stepToY(ls);
+              svg += `<line x1="${n.cx - 8}" y1="${ly}" x2="${n.cx + 8}" y2="${ly}" stroke="${th.staffLine}" stroke-width="0.95"/>`;
+            }
+          }
+
+          if (n.acc) {
+            const sym = n.acc === '#' ? '♯' : '♭';
+            svg += `<text x="${n.cx - 11}" y="${n.cy + 3.5}" font-family="${serifFont}" font-size="11.5" font-weight="700" fill="${th.staffInk}">${sym}</text>`;
+          }
+
+          svg += `<ellipse cx="${n.cx}" cy="${n.cy}" rx="4.7" ry="3.4" transform="rotate(-14 ${n.cx} ${n.cy})" fill="${n.isRoot ? th.staffAccent : th.staffInk}"/>`;
+
+          const sx = stemsUp ? n.cx + 4.2 : n.cx - 4.2;
+          svg += `<line x1="${sx}" y1="${n.cy}" x2="${sx}" y2="${beamY}" stroke="${th.staffInk}" stroke-width="1.15"/>`;
+        });
+
+        if (grp.length >= 2) {
+          const x1 = stemsUp ? grp[0].cx + 4.2 : grp[0].cx - 4.2;
+          const x2 = stemsUp ? grp[grp.length - 1].cx + 4.2 : grp[grp.length - 1].cx - 4.2;
+          svg += `<line x1="${x1}" y1="${beamY}" x2="${x2}" y2="${beamY}" stroke="${th.staffInk}" stroke-width="3"/>`;
+          if (opts.triplet && grp.length === 3) {
+            const tx = (x1 + x2) / 2;
+            const ty = stemsUp ? beamY - 4 : beamY + 11;
+            svg += `<text x="${tx}" y="${ty}" text-anchor="middle" font-family="${serifFont}" font-size="10.5" font-weight="700" fill="${th.muted}">3</text>`;
+          }
+        }
+      }
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function renderRhythmStaffSVG(bars, label = '') {
+      const th = getSvgTheme();
+      const serifFont = "'Crimson Pro', Georgia, serif";
+      const staffGap = 8;
+      const marginLeft = 14;
+      const yTop = 28;
+      const yBot = yTop + 4 * staffGap;
+      const barW = 148;
+      const startX = 68;
+      const width = Math.max(540, startX + bars.length * barW + 24);
+      const height = 84;
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+
+      if (label) {
+        svg += `<text x="${marginLeft}" y="13" font-family="${serifFont}" font-size="11.5" font-weight="700" fill="${th.muted}">${label}</text>`;
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const y = yTop + i * staffGap;
+        svg += `<line x1="${marginLeft}" y1="${y}" x2="${width - 14}" y2="${y}" stroke="${th.staffLine}" stroke-width="0.95"/>`;
+      }
+
+      // Clave + compás C + barra de repetición inicial
+      svg += drawTrebleClef(marginLeft + 2, yTop, staffGap, th.staffInk);
+      svg += `<text x="42" y="${yTop + staffGap * 2.8}" font-family="${serifFont}" font-size="19" font-weight="800" fill="${th.staffInk}">C</text>`;
+      svg += `<line x1="${startX - 4}" y1="${yTop}" x2="${startX - 4}" y2="${yBot}" stroke="${th.staffInk}" stroke-width="2.5"/>`;
+      svg += `<line x1="${startX}" y1="${yTop}" x2="${startX}" y2="${yBot}" stroke="${th.staffInk}" stroke-width="1"/>`;
+      svg += `<circle cx="${startX + 4.5}" cy="${yTop + staffGap * 1.5}" r="1.6" fill="${th.staffInk}"/>`;
+      svg += `<circle cx="${startX + 4.5}" cy="${yTop + staffGap * 2.5}" r="1.6" fill="${th.staffInk}"/>`;
+
+      bars.forEach((b, idx) => {
+        const bx = startX + idx * barW;
+        const bxEnd = bx + barW;
+        const midX = bx + barW / 2;
+
+        // Cifrado arriba
+        if (b.chord) {
+          svg += `<text x="${bx + 14}" y="${yTop - 7}" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="${th.staffAccent}">${b.chord}</text>`;
+        }
+
+        // Contenido del compás: % o 4 barras diagonales ////
+        if (b.repeat) {
+          svg += `<text x="${midX}" y="${yTop + staffGap * 2.7}" text-anchor="middle" font-family="${serifFont}" font-size="18" font-weight="800" fill="${th.staffInk}">%</text>`;
+        } else {
+          for (let k = 0; k < 4; k++) {
+            const sx = bx + 24 + k * 30;
+            svg += `<line x1="${sx - 5}" y1="${yTop + staffGap * 3}" x2="${sx + 5}" y2="${yTop + staffGap}" stroke="${th.staffInk}" stroke-width="2.1"/>`;
+          }
+        }
+
+        // Escala recomendada debajo
+        if (b.scale) {
+          svg += `<text x="${midX}" y="${yBot + 16}" text-anchor="middle" font-family="${serifFont}" font-size="11" font-style="italic" font-weight="600" fill="${th.muted}">${b.scale}</text>`;
+        }
+
+        // Barra divisoria
+        if (idx < bars.length - 1) {
+          svg += `<line x1="${bxEnd}" y1="${yTop}" x2="${bxEnd}" y2="${yBot}" stroke="${th.staffInk}" stroke-width="1.1"/>`;
+        } else {
+          svg += `<circle cx="${bxEnd - 6.5}" cy="${yTop + staffGap * 1.5}" r="1.6" fill="${th.staffInk}"/>`;
+          svg += `<circle cx="${bxEnd - 6.5}" cy="${yTop + staffGap * 2.5}" r="1.6" fill="${th.staffInk}"/>`;
+          svg += `<line x1="${bxEnd - 2}" y1="${yTop}" x2="${bxEnd - 2}" y2="${yBot}" stroke="${th.staffInk}" stroke-width="1"/>`;
+          svg += `<line x1="${bxEnd + 2}" y1="${yTop}" x2="${bxEnd + 2}" y2="${yBot}" stroke="${th.staffInk}" stroke-width="2.5"/>`;
+        }
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    /* =========================================================================
+       4. DIAGRAMAS VERTICALES ALARGADOS SVG (PARTE I Y PARTE II)
+       ========================================================================= */
+    function renderFretboardSVG(tones, startFret, endFret, rootPc) {
+      const th = getSvgTheme();
+      const serifFont = "'Crimson Pro', Georgia, serif";
+      const fretCount = endFret - startFret + 1;
+      const stringGap = 33;
+      const fretHeight = 46;
+      const marginLeft = 46;
+      const marginRight = 22;
+      const marginTop = 28;
+      const marginBottom = 16;
+
+      const neckW = 5 * stringGap;
+      const neckH = fretCount * fretHeight;
+      const width = marginLeft + neckW + marginRight;
+      const height = marginTop + neckH + marginBottom;
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+
+      // Etiquetas de cuerdas
+      for (let s = 0; s < 6; s++) {
+        const x = marginLeft + s * stringGap;
+        svg += `<text x="${x}" y="15" text-anchor="middle" font-family="${serifFont}" font-size="13" font-weight="800" fill="${th.inkStrong}">${STRING_NAMES[s]}</text>`;
+      }
+
+      // Cejuela / barra superior
+      svg += `<line x1="${marginLeft - 1}" y1="${marginTop}" x2="${marginLeft + neckW + 1}" y2="${marginTop}" stroke="${th.nut}" stroke-width="${startFret <= 1 ? 5 : 3}" stroke-linecap="square"/>`;
+
+      // Líneas horizontales de trastes y numeración
+      for (let i = 0; i <= fretCount; i++) {
+        const y = marginTop + i * fretHeight;
+        if (i > 0) {
+          svg += `<line x1="${marginLeft}" y1="${y}" x2="${marginLeft + neckW}" y2="${y}" stroke="${th.fretLine}" stroke-width="1.2"/>`;
+        }
+        if (i < fretCount) {
+          const fretNum = startFret + i;
+          const cy = y + fretHeight / 2;
+          svg += `<text x="${marginLeft - 24}" y="${cy + 4.5}" text-anchor="middle" font-family="${serifFont}" font-size="13" font-weight="700" fill="${th.muted}">${fretNum}</text>`;
+        }
+      }
+
+      // Líneas verticales de cuerdas
+      for (let s = 0; s < 6; s++) {
+        const x = marginLeft + s * stringGap;
+        const sw = 1.9 - s * 0.18;
+        svg += `<line x1="${x}" y1="${marginTop}" x2="${x}" y2="${marginTop + neckH}" stroke="${th.stringLine}" stroke-width="${sw.toFixed(2)}"/>`;
+      }
+
+      // Notas
+      const notes = getWindowNotes(tones, startFret, endFret, rootPc);
+      notes.forEach(n => {
+        const cx = marginLeft + n.string * stringGap;
+        const cy = marginTop + (n.fret - startFret + 0.5) * fretHeight;
+        const label = `${n.deg}·${n.note}`;
+        const pillW = label.length >= 6 ? 33 : 31;
+        const pillH = 22;
+        const fontSize = label.length >= 6 ? 9.5 : (label.length === 5 ? 10.3 : 11);
+        const { fill, stroke, textFill } = getNotePillColors(n.deg, n.isRoot);
+
+        svg += `<rect x="${cx - pillW / 2}" y="${cy - pillH / 2}" width="${pillW}" height="${pillH}" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+        svg += `<text x="${cx}" y="${cy + 3.6}" text-anchor="middle" font-family="${serifFont}" font-size="${fontSize}" font-weight="700" fill="${textFill}">${label}</text>`;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function renderLatarskiDiagramSVG({ notesList, startFret, endFret, mutedStrings = [] }) {
+      const th = getSvgTheme();
+      const serifFont = "'Crimson Pro', Georgia, serif";
+      const fretCount = endFret - startFret + 1;
+      const stringGap = 33;
+      const fretHeight = 46;
+      const marginLeft = 46;
+      const marginRight = 22;
+      const marginTop = 36;
+      const marginBottom = 16;
+
+      const neckW = 5 * stringGap;
+      const neckH = fretCount * fretHeight;
+      const width = marginLeft + neckW + marginRight;
+      const height = marginTop + neckH + marginBottom;
+      const mutedSet = new Set(mutedStrings);
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+
+      for (let s = 0; s < 6; s++) {
+        const x = marginLeft + s * stringGap;
+        svg += `<text x="${x}" y="13" text-anchor="middle" font-family="${serifFont}" font-size="12.5" font-weight="800" fill="${th.inkStrong}">${STRING_NAMES[s]}</text>`;
+        if (mutedSet.has(s)) {
+          svg += `<text x="${x}" y="29" text-anchor="middle" font-family="${serifFont}" font-size="13.5" font-weight="800" fill="${th.mutedX}">X</text>`;
+        }
+      }
+
+      svg += `<line x1="${marginLeft - 1}" y1="${marginTop}" x2="${marginLeft + neckW + 1}" y2="${marginTop}" stroke="${th.nut}" stroke-width="${startFret <= 1 ? 5 : 3}" stroke-linecap="square"/>`;
+
+      for (let i = 0; i <= fretCount; i++) {
+        const y = marginTop + i * fretHeight;
+        if (i > 0) {
+          svg += `<line x1="${marginLeft}" y1="${y}" x2="${marginLeft + neckW}" y2="${y}" stroke="${th.fretLine}" stroke-width="1.2"/>`;
+        }
+        if (i < fretCount) {
+          const fretNum = startFret + i;
+          const cy = y + fretHeight / 2;
+          svg += `<text x="${marginLeft - 24}" y="${cy + 4.5}" text-anchor="middle" font-family="${serifFont}" font-size="13" font-weight="700" fill="${th.muted}">${fretNum}</text>`;
+        }
+      }
+
+      for (let s = 0; s < 6; s++) {
+        const x = marginLeft + s * stringGap;
+        const sw = 1.9 - s * 0.18;
+        svg += `<line x1="${x}" y1="${marginTop}" x2="${x}" y2="${marginTop + neckH}" stroke="${th.stringLine}" stroke-width="${sw.toFixed(2)}"/>`;
+      }
+
+      notesList.forEach(n => {
+        if (n.fret < startFret || n.fret > endFret) return;
+        const cx = marginLeft + n.string * stringGap;
+        const cy = marginTop + (n.fret - startFret + 0.5) * fretHeight;
+        const label = `${n.deg}·${n.note}`;
+        const pillW = label.length >= 6 ? 33 : 31;
+        const pillH = 22;
+        const fontSize = label.length >= 6 ? 9.5 : (label.length === 5 ? 10.3 : 11);
+        const { fill, stroke, textFill } = getNotePillColors(n.deg, n.isRoot);
+
+        svg += `<rect x="${cx - pillW / 2}" y="${cy - pillH / 2}" width="${pillW}" height="${pillH}" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+        svg += `<text x="${cx}" y="${cy + 3.6}" text-anchor="middle" font-family="${serifFont}" font-size="${fontSize}" font-weight="700" fill="${textFill}">${label}</text>`;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    /* =========================================================================
+       5. GENERADOR DE TABLATURAS (PARTE I)
+       ========================================================================= */
+    function formatTab(events) {
+      const lines = [5, 4, 3, 2, 1, 0].map(s => STRING_NAMES[s].padEnd(2, ' ') + '|');
+      events.forEach((ev, idx) => {
+        const fretStr = String(ev.fret);
+        const colW = Math.max(3, fretStr.length + 1);
+        for (let row = 0; row < 6; row++) {
+          const strIdx = 5 - row;
+          if (strIdx === ev.string) {
+            lines[row] += fretStr.padEnd(colW, '-');
+          } else {
+            lines[row] += '-'.repeat(colW);
+          }
+          if ((idx + 1) % 8 === 0 && idx < events.length - 1) {
+            lines[row] += '|';
+          }
+        }
+      });
+      return lines.map(l => l + '|').join('\n');
+    }
+
+    function getFormula1AscendingEvents(tones, rootPc) {
+      const win = getCrespoWindowsForKey(rootPc)[0];
+      const all = getWindowNotes(tones, win[0], win[1], rootPc)
+        .sort((a, b) => a.midi - b.midi || a.string - b.string);
+      // Quitar duplicados de misma altura MIDI prefiriendo el menor salto
+      const unique = [];
+      all.forEach(n => {
+        if (!unique.length || unique[unique.length - 1].midi !== n.midi) {
+          unique.push(n);
+        }
+      });
+      const firstRootIdx = unique.findIndex(n => n.isRoot);
+      return firstRootIdx >= 0 ? unique.slice(firstRootIdx) : unique;
+    }
+
+    function buildExerciseSuite(item, rootPc) {
+      const tones = transposeCrespoTones(item.tones, rootPc);
+      const asc = getFormula1AscendingEvents(tones, rootPc);
+      const desc = [...asc].reverse().slice(1);
+      const gradoConjunto = [...asc, ...desc].slice(0, 24);
+
+      const exercises = [];
+
+      // 1. Grado Conjunto
+      exercises.push({
+        title: '1. Por Grado Conjunto (Corcheas · ♩ = 120 a 160)',
+        desc: 'Partiendo desde la tónica en Fórmula 1, practicar ascendente y descendente repetidamente y luego transportar a las 4 fórmulas restantes.',
+        events: gradoConjunto,
+        triplet: false
+      });
+
+      // 2. Patrón secuencial o Enlace cromático (según sea arpegio/tríada o escala)
+      if (item.kind === 'arpeggio' || item.kind === 'triad') {
+        const pattern = [];
+        for (let i = 0; i < Math.min(asc.length - 2, 6); i++) {
+          pattern.push(asc[i], asc[i + 1], asc[i + 2]);
+        }
+        exercises.push({
+          title: '2. Patrón en Tresillos (♩ = 80 a 120)',
+          desc: 'Secuencia ascendente de tres notas sobre la Fórmula 1. Practicar también en enlace cromático ascendente/descendente.',
+          events: pattern.slice(0, 18),
+          triplet: true
+        });
+      } else {
+        const pattern = [];
+        for (let i = 0; i < Math.min(asc.length - 3, 5); i++) {
+          pattern.push(asc[i], asc[i + 1], asc[i + 2], asc[i + 3]);
+        }
+        exercises.push({
+          title: '2. Patrones o Secuencias (Grupos de 4 · ♩ = 120 a 160)',
+          desc: 'Avanzar por grupos de cuatro notas diatónicas en corcheas sobre cada fórmula.',
+          events: pattern.slice(0, 20),
+          triplet: false
+        });
+
+        // 3. Ruptura por Terceras
+        const thirds = [];
+        for (let i = 0; i < Math.min(asc.length - 2, 8); i++) {
+          thirds.push(asc[i], asc[i + 2]);
+        }
+        exercises.push({
+          title: '3. Ruptura con Intervalos — Terceras (♩ = 120 a 160)',
+          desc: 'Practicar en terceras ascendentes/descendentes y extender luego a cuartas y sextas.',
+          events: thirds.slice(0, 16),
+          triplet: false
+        });
+
+        // 4. Con Tríadas Diatónicas
+        const triads = [];
+        for (let i = 0; i < Math.min(asc.length - 4, 5); i++) {
+          triads.push(asc[i], asc[i + 2], asc[i + 4]);
+        }
+        exercises.push({
+          title: '4. Con Tríadas Diatónicas (Tresillos · ♩ = 80 a 120)',
+          desc: 'Arpegiar las tríadas internas de la escala en tresillos a lo largo de las 5 fórmulas.',
+          events: triads.slice(0, 15),
+          triplet: true
+        });
+      }
+
+      return exercises;
+    }
+
+    /* =========================================================================
+       6. DATOS COMPLETOS — PARTE I: NÉSTOR CRESPO (20 LECCIONES + 55 TRACKS)
+       ========================================================================= */
+    const T = (semi, deg, note) => ({ semi, deg, note });
+
+    const CRESPO_LESSONS = [
+      {
+        num: 1,
+        title: 'Escala Mayor Diatónica y Escala Menor Antigua',
+        quote: '«Es mejor que aprender mucho, el aprender cosas buenas.» — José Hernández',
+        items: [
+          {
+            name: 'Escala Mayor Diatónica (Jónica)',
+            chord: 'CΔ',
+            kind: 'scale',
+            chordDegs: ['1','3','5','7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(4,'3','E'), T(5,'4','F'), T(7,'5','G'), T(9,'6','A'), T(11,'7','B')]
+          },
+          {
+            name: 'Escala Menor Antigua (Eólica)',
+            chord: 'Cm7',
+            kind: 'scale',
+            chordDegs: ['1','b3','5','b7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(3,'b3','Eb'), T(5,'4','F'), T(7,'5','G'), T(8,'b6','Ab'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 01–04',
+        appBars: [
+          { chord: 'CΔ / Cm7' }, { repeat: true },
+          { chord: 'EbΔ / Ebm7' }, { repeat: true },
+          { chord: 'DΔ / Dm7' }, { repeat: true },
+          { chord: 'DbΔ / Dbm7' }, { repeat: true }
+        ]
+      },
+      {
+        num: 2,
+        title: 'Arpegios Mayor con 7.ª Mayor (Δ) y Dominante (7)',
+        quote: '«Se debe tener confianza en uno mismo y esa confianza debe estar basada en la realidad.» — Bobby Fischer',
+        items: [
+          {
+            name: 'Arpegio Mayor con Séptima Mayor',
+            chord: 'Cmaj7 (CΔ)',
+            kind: 'arpeggio',
+            chordDegs: ['1','3','5','7'],
+            tones: [T(0,'1','C'), T(4,'3','E'), T(7,'5','G'), T(11,'7','B')]
+          },
+          {
+            name: 'Arpegio Dominante (Mayor con 7.ª Menor)',
+            chord: 'C7',
+            kind: 'arpeggio',
+            chordDegs: ['1','3','5','b7'],
+            tones: [T(0,'1','C'), T(4,'3','E'), T(7,'5','G'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 01–02 y 05–06',
+        appBars: [
+          { chord: 'CΔ / C7' }, { repeat: true },
+          { chord: 'EbΔ / Eb7' }, { repeat: true },
+          { chord: 'DΔ / D7' }, { repeat: true },
+          { chord: 'DbΔ / Db7' }, { repeat: true }
+        ]
+      },
+      {
+        num: 3,
+        title: 'Arpegios Menor con 7.ª Menor (m7) y Semidisminuido (ø)',
+        quote: '«Un hombre sabio vive actuando y no pensando en actuar.» — Carlos Castaneda',
+        items: [
+          {
+            name: 'Arpegio Menor con Séptima Menor',
+            chord: 'Cm7',
+            kind: 'arpeggio',
+            chordDegs: ['1','b3','5','b7'],
+            tones: [T(0,'1','C'), T(3,'b3','Eb'), T(7,'5','G'), T(10,'b7','Bb')]
+          },
+          {
+            name: 'Arpegio Semidisminuido',
+            chord: 'Cm7(b5) / Cø',
+            kind: 'arpeggio',
+            chordDegs: ['1','b3','b5','b7'],
+            tones: [T(0,'1','C'), T(3,'b3','Eb'), T(6,'b5','Gb'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 03–04 y 07–08',
+        appBars: [
+          { chord: 'Cm7 / Cø' }, { repeat: true },
+          { chord: 'Ebm7 / Ebø' }, { repeat: true },
+          { chord: 'Dm7 / Dø' }, { repeat: true },
+          { chord: 'Dbm7 / Dbø' }, { repeat: true }
+        ]
+      },
+      {
+        num: 4,
+        title: 'Escala Pentatónica Mayor y Pentatónica Menor',
+        quote: '«No se puede ser artista si no se ha perdido algo.» — Alejandro Dolina',
+        items: [
+          {
+            name: 'Escala Pentatónica Mayor',
+            chord: 'C',
+            kind: 'scale',
+            chordDegs: ['1','3','5'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(4,'3','E'), T(7,'5','G'), T(9,'6','A')]
+          },
+          {
+            name: 'Escala Pentatónica Menor',
+            chord: 'Cm7',
+            kind: 'scale',
+            chordDegs: ['1','b3','5','b7'],
+            tones: [T(0,'1','C'), T(3,'b3','Eb'), T(5,'4','F'), T(7,'5','G'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 19–20 y 03–04',
+        appBars: [
+          { chord: 'C / Cm7' }, { repeat: true },
+          { chord: 'Eb / Ebm7' }, { repeat: true },
+          { chord: 'D / Dm7' }, { repeat: true },
+          { chord: 'Db / Dbm7' }, { repeat: true }
+        ]
+      },
+      {
+        num: 5,
+        title: 'Pentatónica de Blues y Escala de Blues',
+        quote: '«El destino es el que baraja las cartas, pero nosotros somos los que jugamos.» — W. Shakespeare',
+        items: [
+          {
+            name: 'Escala Pentatónica de Blues (con 5.ª disminuida)',
+            chord: 'C7 / Cm7',
+            kind: 'scale',
+            chordDegs: ['1','b3','5','b7'],
+            tones: [T(0,'1','C'), T(3,'b3','Eb'), T(5,'4','F'), T(6,'b5','Gb'), T(7,'5','G'), T(10,'b7','Bb')]
+          },
+          {
+            name: 'Escala de Blues (3.ª menor y mayor)',
+            chord: 'C7',
+            kind: 'scale',
+            chordDegs: ['1','3','5','b7'],
+            tones: [T(0,'1','C'), T(3,'b3','Eb'), T(4,'3','E'), T(5,'4','F'), T(6,'b5','Gb'), T(7,'5','G'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 05–06, 27–28 y 55 (Blues en F)',
+        appBars: [
+          { chord: 'Cm7', scale: 'Pent. Blues C' },
+          { chord: 'Eb7', scale: 'Pent. Blues C' },
+          { chord: 'Dø',  scale: 'Pent. Blues C' },
+          { chord: 'G7',  scale: 'Pent. Blues C' }
+        ]
+      },
+      {
+        num: 6,
+        title: 'Tríada Mayor y Tríada Menor',
+        quote: '«Todos somos aficionados. La vida es tan corta que no da para más.» — Charles Chaplin',
+        items: [
+          {
+            name: 'Tríada Mayor',
+            chord: 'C',
+            kind: 'triad',
+            chordDegs: ['1','3','5'],
+            tones: [T(0,'1','C'), T(4,'3','E'), T(7,'5','G')]
+          },
+          {
+            name: 'Tríada Menor',
+            chord: 'Cm',
+            kind: 'triad',
+            chordDegs: ['1','b3','5'],
+            tones: [T(0,'1','C'), T(3,'b3','Eb'), T(7,'5','G')]
+          }
+        ],
+        appTracks: 'Tracks 19–22',
+        appBars: [
+          { chord: 'C / Cm' }, { repeat: true },
+          { chord: 'Eb / Ebm' }, { repeat: true },
+          { chord: 'D / Dm' }, { repeat: true },
+          { chord: 'Db / Dbm' }, { repeat: true }
+        ]
+      },
+      {
+        num: 7,
+        title: 'Tríada Aumentada y Tríada Disminuida',
+        quote: '«Sin desviarse de la norma, el progreso es imposible.» — Frank Zappa',
+        items: [
+          {
+            name: 'Tríada Aumentada',
+            chord: 'Caug (C+)',
+            kind: 'triad',
+            chordDegs: ['1','3','#5'],
+            tones: [T(0,'1','C'), T(4,'3','E'), T(8,'#5','G#')]
+          },
+          {
+            name: 'Tríada Disminuida',
+            chord: 'Cdim (C°)',
+            kind: 'triad',
+            chordDegs: ['1','b3','b5'],
+            tones: [T(0,'1','C'), T(3,'b3','Eb'), T(6,'b5','Gb')]
+          }
+        ],
+        appTracks: 'Tracks 23–26',
+        appBars: [
+          { chord: 'C+ / C°' }, { repeat: true },
+          { chord: 'Eb+ / Eb°' }, { repeat: true },
+          { chord: 'D+ / D°' }, { repeat: true },
+          { chord: 'Db+ / Db°' }, { repeat: true }
+        ]
+      },
+      {
+        num: 8,
+        title: 'Escala Dórica y Escala Mixolidia',
+        quote: '«Soy un revolucionario, el dinero no significa nada para mí.» — Frédéric Chopin',
+        items: [
+          {
+            name: 'Escala Dórica',
+            chord: 'Cm7',
+            kind: 'scale',
+            chordDegs: ['1','b3','5','b7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(3,'b3','Eb'), T(5,'4','F'), T(7,'5','G'), T(9,'6','A'), T(10,'b7','Bb')]
+          },
+          {
+            name: 'Escala Mixolidia',
+            chord: 'C7 / Csus4',
+            kind: 'scale',
+            chordDegs: ['1','3','5','b7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(4,'3','E'), T(5,'4','F'), T(7,'5','G'), T(9,'6','A'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 03–06 y 15–16',
+        appBars: [
+          { chord: 'Cm7 / C7' }, { repeat: true },
+          { chord: 'Ebm7 / Eb7' }, { repeat: true },
+          { chord: 'Dm7 / D7' }, { repeat: true },
+          { chord: 'Dbm7 / Db7' }, { repeat: true }
+        ]
+      },
+      {
+        num: 9,
+        title: 'Escala Lidia y Escala Frigia',
+        quote: '«En mis principios no entra causar males sino cortarlos.» — Manuel Belgrano',
+        items: [
+          {
+            name: 'Escala Lidia',
+            chord: 'CΔ',
+            kind: 'scale',
+            chordDegs: ['1','3','5','7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(4,'3','E'), T(6,'#4','F#'), T(7,'5','G'), T(9,'6','A'), T(11,'7','B')]
+          },
+          {
+            name: 'Escala Frigia',
+            chord: 'Cm7',
+            kind: 'scale',
+            chordDegs: ['1','b3','5','b7'],
+            tones: [T(0,'1','C'), T(1,'b2','Db'), T(3,'b3','Eb'), T(5,'4','F'), T(7,'5','G'), T(8,'b6','Ab'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 01–04',
+        appBars: [
+          { chord: 'CΔ / Cm7' }, { repeat: true },
+          { chord: 'EbΔ / Ebm7' }, { repeat: true },
+          { chord: 'DΔ / Dm7' }, { repeat: true },
+          { chord: 'DbΔ / Dbm7' }, { repeat: true }
+        ]
+      },
+      {
+        num: 10,
+        title: 'Escala Locria y Cuadro Resumen de Modos Griegos',
+        quote: '«Sospecho de mí cuando llamo mucho la atención, me distrae de mi oficio.» — Dino Saluzzi',
+        items: [
+          {
+            name: 'Escala Locria',
+            chord: 'Cm7(b5) / Cø',
+            kind: 'scale',
+            chordDegs: ['1','b3','b5','b7'],
+            tones: [T(0,'1','C'), T(1,'b2','Db'), T(3,'b3','Eb'), T(5,'4','F'), T(6,'b5','Gb'), T(8,'b6','Ab'), T(10,'b7','Bb')]
+          }
+        ],
+        extraTable: 'modes',
+        appTracks: 'Tracks 07–08',
+        appBars: [
+          { chord: 'Cø' }, { repeat: true },
+          { chord: 'Ebø' }, { repeat: true },
+          { chord: 'Dø' }, { repeat: true },
+          { chord: 'Dbø' }, { repeat: true }
+        ]
+      },
+      {
+        num: 11,
+        title: 'Escala Menor Armónica y Escala Menor Melódica',
+        quote: '«Entre la realidad y la fantasía construyo un sobrenatural reinado.» — Rubén Blades',
+        items: [
+          {
+            name: 'Escala Menor Armónica',
+            chord: 'Cm/maj7 (CmΔ)',
+            kind: 'scale',
+            chordDegs: ['1','b3','5','7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(3,'b3','Eb'), T(5,'4','F'), T(7,'5','G'), T(8,'b6','Ab'), T(11,'7','B')]
+          },
+          {
+            name: 'Escala Menor Melódica (Jazz)',
+            chord: 'Cm/maj7 (CmΔ)',
+            kind: 'scale',
+            chordDegs: ['1','b3','5','7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(3,'b3','Eb'), T(5,'4','F'), T(7,'5','G'), T(9,'6','A'), T(11,'7','B')]
+          }
+        ],
+        appTracks: 'Tracks 11–12',
+        appBars: [
+          { chord: 'CmΔ' }, { repeat: true },
+          { chord: 'EbmΔ' }, { repeat: true },
+          { chord: 'DmΔ' }, { repeat: true },
+          { chord: 'DbmΔ' }, { repeat: true }
+        ]
+      },
+      {
+        num: 12,
+        title: 'Arpegios Δ(5+) y Menor con 7.ª Mayor (mΔ)',
+        quote: '«El arte, cuando es bueno, es siempre entretenimiento.» — Bertolt Brecht',
+        items: [
+          {
+            name: 'Arpegio Séptima Mayor con 5.ª Aumentada',
+            chord: 'Cmaj7(5+) / CΔ(5+)',
+            kind: 'arpeggio',
+            chordDegs: ['1','3','#5','7'],
+            tones: [T(0,'1','C'), T(4,'3','E'), T(8,'#5','G#'), T(11,'7','B')]
+          },
+          {
+            name: 'Arpegio Menor con Séptima Mayor',
+            chord: 'Cm/maj7 (CmΔ)',
+            kind: 'arpeggio',
+            chordDegs: ['1','b3','5','7'],
+            tones: [T(0,'1','C'), T(3,'b3','Eb'), T(7,'5','G'), T(11,'7','B')]
+          }
+        ],
+        appTracks: 'Tracks 11–14',
+        appBars: [
+          { chord: 'CΔ(5+) / CmΔ' }, { repeat: true },
+          { chord: 'EbΔ(5+) / EbmΔ' }, { repeat: true },
+          { chord: 'DΔ(5+) / DmΔ' }, { repeat: true },
+          { chord: 'DbΔ(5+) / DbmΔ' }, { repeat: true }
+        ]
+      },
+      {
+        num: 13,
+        title: 'Escala Lidia b7 (Modo IV de la Menor Melódica)',
+        quote: '«Lo que te hace sentir bien no puede causarte ningún daño.» — Janis Joplin',
+        items: [
+          {
+            name: 'Escala Lidia b7',
+            chord: 'C7 (#11)',
+            kind: 'scale',
+            chordDegs: ['1','3','5','b7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(4,'3','E'), T(6,'#4','F#'), T(7,'5','G'), T(9,'6','A'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 05–06 y 29–32',
+        appBars: [
+          { chord: 'CΔ',  scale: 'Jónica' },
+          { chord: 'Eb7', scale: 'Lidia b7' },
+          { chord: 'Dm7', scale: 'Dórica' },
+          { chord: 'Db7', scale: 'Lidia b7' }
+        ]
+      },
+      {
+        num: 14,
+        title: 'Escala Alterada o Superlocria (Modo VII de la Menor Melódica)',
+        quote: '«El hombre nunca sabe de lo que es capaz hasta que lo intenta.» — Charles Dickens',
+        items: [
+          {
+            name: 'Escala Alterada (Superlocria)',
+            chord: 'C7(alt)',
+            kind: 'scale',
+            chordDegs: ['1','3','b7'],
+            tones: [T(0,'1','C'), T(1,'b9','Db'), T(3,'#9','D#'), T(4,'3','E'), T(6,'#11','F#'), T(8,'b13','Ab'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 05–06 y 33–36',
+        appBars: [
+          { chord: 'Dø',  scale: 'Locria' },
+          { chord: 'G7',  scale: 'Alterada' },
+          { chord: 'CmΔ', scale: 'M. Melódica' },
+          { chord: 'Eb7', scale: 'Lidia b7' }
+        ]
+      },
+      {
+        num: 15,
+        title: 'Escala Dórica b2 y Escala Lidia Aumentada',
+        quote: '«Sólo porque algo no resulte como fue previsto, no quiere decir que sea inútil el esfuerzo.» — Thomas Alva Edison',
+        items: [
+          {
+            name: 'Escala Dórica b2',
+            chord: 'C7sus4(b9)',
+            kind: 'scale',
+            chordDegs: ['1','4','5','b7'],
+            tones: [T(0,'1','C'), T(1,'b2','Db'), T(3,'b3','Eb'), T(5,'4','F'), T(7,'5','G'), T(9,'6','A'), T(10,'b7','Bb')]
+          },
+          {
+            name: 'Escala Lidia Aumentada',
+            chord: 'CΔ(5+)',
+            kind: 'scale',
+            chordDegs: ['1','3','#5','7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(4,'3','E'), T(6,'#4','F#'), T(8,'#5','G#'), T(9,'6','A'), T(11,'7','B')]
+          }
+        ],
+        appTracks: 'Tracks 13–14, 17–18 y 37–40',
+        appBars: [
+          { chord: 'Dm7',       scale: 'Dórica' },
+          { chord: 'Gsus4(b9)', scale: 'Dórica b2' },
+          { chord: 'CΔ(5+)',    scale: 'Lidia Aum.' },
+          { chord: 'CΔ',        scale: 'Jónica' }
+        ]
+      },
+      {
+        num: 16,
+        title: 'Escala Mixolidia b6 y Escala Locria #2',
+        quote: '«El que quiere interesar a los demás tiene que provocarlos.» — Salvador Dalí',
+        items: [
+          {
+            name: 'Escala Mixolidia b6',
+            chord: 'C7(b13)',
+            kind: 'scale',
+            chordDegs: ['1','3','5','b7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(4,'3','E'), T(5,'4','F'), T(7,'5','G'), T(8,'b6','Ab'), T(10,'b7','Bb')]
+          },
+          {
+            name: 'Escala Locria #2',
+            chord: 'Cm7(b5) / Cø',
+            kind: 'scale',
+            chordDegs: ['1','b3','b5','b7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(3,'b3','Eb'), T(5,'4','F'), T(6,'b5','Gb'), T(8,'b6','Ab'), T(10,'b7','Bb')]
+          }
+        ],
+        appTracks: 'Tracks 05–08 y 41–44',
+        appBars: [
+          { chord: 'Dø',  scale: 'Locria #2' },
+          { chord: 'G7',  scale: 'Dórica b2' },
+          { chord: 'CΔ',  scale: 'Jónica' },
+          { chord: 'Eb7', scale: 'Lidia b7' }
+        ]
+      },
+      {
+        num: 17,
+        title: 'Arpegio Disminuido y Escala Simétrica Disminuida',
+        quote: '«Quien de verdad sabe de qué habla, no encuentra razones para levantar la voz.» — Leonardo Da Vinci',
+        items: [
+          {
+            name: 'Arpegio Disminuido',
+            chord: 'Cdim7 (C°7)',
+            kind: 'arpeggio',
+            chordDegs: ['1','b3','b5','bb7'],
+            tones: [T(0,'1','C'), T(3,'b3','Eb'), T(6,'b5','Gb'), T(9,'bb7','A')]
+          },
+          {
+            name: 'Escala Simétrica Disminuida (Tono – Semitono)',
+            chord: 'C°7',
+            kind: 'scale',
+            chordDegs: ['1','b3','b5','bb7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(3,'b3','Eb'), T(5,'4','F'), T(6,'b5','Gb'), T(8,'b6','Ab'), T(9,'bb7','A'), T(11,'7','B')]
+          }
+        ],
+        appTracks: 'Tracks 09–10 y 45–48',
+        appBars: [
+          { chord: 'CΔ',   scale: 'Jónica' },
+          { chord: 'Eb°7', scale: 'Disminuida' },
+          { chord: 'Dm7',  scale: 'Dórica' },
+          { chord: 'Db7',  scale: 'Lidia b7' }
+        ]
+      },
+      {
+        num: 18,
+        title: 'Escala Dominante Disminuida y Cuadro de Escalas Simétricas',
+        quote: '«Imitar, asimilar, innovar.» — Clark Terry',
+        items: [
+          {
+            name: 'Escala Dominante Disminuida (Semitono – Tono)',
+            chord: 'C7(b9/#9/#11/13)',
+            kind: 'scale',
+            chordDegs: ['1','3','5','b7'],
+            tones: [T(0,'1','C'), T(1,'b9','Db'), T(3,'#9','D#'), T(4,'3','E'), T(6,'#11','F#'), T(7,'5','G'), T(9,'13','A'), T(10,'b7','Bb')]
+          }
+        ],
+        extraTable: 'symmetric',
+        appTracks: 'Tracks 05–06 y 49–52',
+        appBars: [
+          { chord: 'Dm7', scale: 'Dórica' },
+          { chord: 'G7',  scale: 'Dism. Dom.' },
+          { chord: 'CΔ',  scale: 'Jónica' },
+          { chord: 'A7',  scale: 'Alterada' }
+        ]
+      },
+      {
+        num: 19,
+        title: 'Escala Tonal y Escala Tonal Aumentada',
+        quote: '«Mi futuro comienza cuando me levanto cada mañana... Cada día busco algo creativo para hacer con mi vida.» — Miles Davis',
+        items: [
+          {
+            name: 'Escala Simétrica Tonal (Tonos Enteros)',
+            chord: 'C7(5+)',
+            kind: 'scale',
+            chordDegs: ['1','3','#5','b7'],
+            tones: [T(0,'1','C'), T(2,'2','D'), T(4,'3','E'), T(6,'#4','F#'), T(8,'#5','G#'), T(10,'b7','Bb')]
+          },
+          {
+            name: 'Escala Simétrica Tonal Aumentada (2.ª aum. – ½)',
+            chord: 'CΔ',
+            kind: 'scale',
+            chordDegs: ['1','3','5','7'],
+            tones: [T(0,'1','C'), T(3,'#9','D#'), T(4,'3','E'), T(7,'5','G'), T(8,'#5','G#'), T(11,'7','B')]
+          }
+        ],
+        appTracks: 'Tracks 05–06 y 53–54',
+        appBars: [
+          { chord: 'CΔ',     scale: 'Jónica' },
+          { chord: 'G7(5+)', scale: 'Tonal' },
+          { chord: 'CΔ',     scale: 'Jónica' },
+          { chord: 'G7(5+)', scale: 'Tonal' }
+        ]
+      }
+    ];
+
+    const CRESPO_FLAT_ITEMS = [];
+    CRESPO_LESSONS.forEach(l => {
+      l.items.forEach(it => {
+        CRESPO_FLAT_ITEMS.push({ ...it, lessonNum: l.num, lessonTitle: l.title });
+      });
+    });
+
+    const L20_MASTER_ROWS = [
+      { sp: 'maj7 (Δ)', scale: 'Jónica',              gr: 'T · 9 · 3 · 11 · 5 · 6 · 7' },
+      { sp: 'maj7 (Δ)', scale: 'Lidia',               gr: 'T · 9 · 3 · #11 · 5 · 6 · 7' },
+      { sp: 'maj7 (Δ)', scale: 'Pentatónica Mayor',   gr: 'T · 9 · 3 · 5 · 6' },
+      { sp: 'Δ(5+)',    scale: 'Lidia Aumentada',     gr: 'T · 9 · 3 · #11 · #5 · 6 · 7' },
+      { sp: '7',        scale: 'Mixolidia',           gr: 'T · 9 · 3 · 11 · 5 · 13 · b7' },
+      { sp: '7',        scale: 'Mixolidia b6',        gr: 'T · 9 · 3 · 11 · 5 · b13 · b7' },
+      { sp: '7',        scale: 'Lidia b7',            gr: 'T · 9 · 3 · #11 · 5 · 13 · b7' },
+      { sp: '7',        scale: 'Alterada',            gr: 'T · b9/#9 · 3 · #11 · b13 · b7' },
+      { sp: '7',        scale: 'Dism. Dominante',     gr: 'T · b9/#9 · 3 · #11 · 5 · 13 · b7' },
+      { sp: '7',        scale: 'Tonal',               gr: 'T · 9 · 3 · #11 · #5 · b7' },
+      { sp: '7',        scale: 'Escala de Blues',     gr: 'T · b3/3 · 11 · b5/5 · b7' },
+      { sp: 'sus4',     scale: 'Mixolidia / Dór. b2', gr: 'T · (9 o b9) · 11 · 5 · 13 · b7' },
+      { sp: 'm7',       scale: 'Eólica',              gr: 'T · 9 · b3 · 11 · 5 · b6 · b7' },
+      { sp: 'm7',       scale: 'Dórica',              gr: 'T · 9 · b3 · 11 · 5 · 6 · b7' },
+      { sp: 'm7',       scale: 'Frigia',              gr: 'T · b9 · b3 · 11 · 5 · b6 · b7' },
+      { sp: 'm7',       scale: 'Pentatónica Menor',   gr: 'T · b3 · 11 · 5 · b7' },
+      { sp: 'mΔ',       scale: 'Menor Armónica',      gr: 'T · 9 · b3 · 11 · 5 · b6 · 7' },
+      { sp: 'mΔ',       scale: 'Menor Melódica',      gr: 'T · 9 · b3 · 11 · 5 · 6 · 7' },
+      { sp: 'ø',        scale: 'Locria',              gr: 'T · b9 · b3 · 11 · b5 · b13 · b7' },
+      { sp: 'ø',        scale: 'Locria #2',           gr: 'T · 9 · b3 · 11 · b5 · b13 · b7' },
+      { sp: '°7',       scale: 'Disminuida',          gr: 'T · 9 · b3 · 11 · b5 · b13 · bb7/7' }
+    ];
+
+    const TRACKS_STATIC = [
+      ['01','Δ','CΔ | EbΔ | DΔ | DbΔ'], ['02','Δ','GΔ | BbΔ | AΔ | AbΔ'],
+      ['03','m7','Cm7 | Ebm7 | Dm7 | Dbm7'], ['04','m7','Gm7 | Bbm7 | Am7 | Abm7'],
+      ['05','7','C7 | Eb7 | D7 | Db7'], ['06','7','G7 | Bb7 | A7 | Ab7'],
+      ['07','ø','Cø | Ebø | Dø | Dbø'], ['08','ø','Gø | Bbø | Aø | Abø'],
+      ['09','°7','C°7 | Eb°7 | D°7 | Db°7'], ['10','°7','G°7 | Bb°7 | A°7 | Ab°7'],
+      ['11','mΔ','CmΔ | EbmΔ | DmΔ | DbmΔ'], ['12','mΔ','GmΔ | BbmΔ | AmΔ | AbmΔ'],
+      ['13','Δ(5+)','CΔ(5+) | EbΔ(5+) | DΔ(5+) | DbΔ(5+)'], ['14','Δ(5+)','GΔ(5+) | BbΔ(5+) | AΔ(5+) | AbΔ(5+)'],
+      ['15','7sus4','C7sus4 | Eb7sus4 | D7sus4 | Db7sus4'], ['16','7sus4','G7sus4 | Bb7sus4 | A7sus4 | Ab7sus4'],
+      ['17','7sus4(b9)','C7sus4(b9) | Eb7sus4(b9) | D7sus4(b9) | Db7sus4(b9)'], ['18','7sus4(b9)','G7sus4(b9) | Bb7sus4(b9) | A7sus4(b9) | Ab7sus4(b9)'],
+      ['19','Mayor','C | Eb | D | Db'], ['20','Mayor','G | Bb | A | Ab'],
+      ['21','Menor','Cm | Ebm | Dm | Dbm'], ['22','Menor','Gm | Bbm | Am | Abm'],
+      ['23','Aum.','C+ | Eb+ | D+ | Db+'], ['24','Aum.','G+ | Bb+ | A+ | Ab+'],
+      ['25','Dism.','C° | Eb° | D° | Db°'], ['26','Dism.','G° | Bb° | A° | Ab°']
+    ];
+
+    const TRACKS_PROG = [
+      ['27','Cm7 | Eb7 | Dø | G7'], ['28','Am7 | C7 | Bø | E7'],
+      ['29','CΔ | Eb7 | Dm7 | Db7'], ['30','GΔ | Bb7 | Am7 | Ab7'],
+      ['31','CΔ | F7 | CΔ | F7'], ['32','GΔ | C7 | GΔ | C7'],
+      ['33','Dø | G7 | CmΔ | Eb7'], ['34','Aø | D7 | GmΔ | Bb7'],
+      ['35','CΔ | A7 | Dm7 | Db7'], ['36','CΔ | B7 | E7 | FΔ'],
+      ['37','Dm7 | G7sus4(b9) | CΔ | A7'], ['38','Am7 | D7sus4(b9) | GΔ | E7'],
+      ['39','Dm7 | G7 | CΔ(5+) | CΔ'], ['40','Am7 | D7 | GΔ(5+) | GΔ'],
+      ['41','Dm7 | Db7 | CΔ | A7'], ['42','Am7 | Ab7 | GΔ | E7'],
+      ['43','Dø | G7 | CΔ | Eb7'], ['44','Aø | D7 | GΔ | Bb7'],
+      ['45','CΔ | Eb°7 | Dm7 | Db7'], ['46','GΔ | Bb°7 | Am7 | Ab7'],
+      ['47','Dm7 | G7 | C°7 | CΔ'], ['48','Am7 | D7 | G°7 | GΔ'],
+      ['49','Dm7 | G7 | CΔ | A7'], ['50','Am7 | D7 | GΔ | E7'],
+      ['51','E7 | A7 | D7 | G7'], ['52','C7 | F7 | Bb7 | Eb7'],
+      ['53','CΔ | G7(5+) | CΔ | G7(5+)'], ['54','GΔ | D7(5+) | GΔ | D7(5+)'],
+      ['55','Blues en F (12 compases)']
+    ];
+
+    /* =========================================================================
+       7. DATOS COMPLETOS — PARTE II: DON LATARSKI (37 FICHAS, PÁGS. 10–46)
+       ========================================================================= */
+    const LATARSKI_SCALES = {
+      'Ionian':        [[0,'1'],[2,'2'],[4,'3'],[5,'4'],[7,'5'],[9,'6'],[11,'7']],
+      'Lydian':        [[0,'1'],[2,'2'],[4,'3'],[6,'#4'],[7,'5'],[9,'6'],[11,'7']],
+      'Lydian Aug':    [[0,'1'],[2,'2'],[4,'3'],[6,'#4'],[8,'#5'],[9,'6'],[11,'7']],
+      'Dorian':        [[0,'1'],[2,'2'],[3,'b3'],[5,'4'],[7,'5'],[9,'6'],[10,'b7']],
+      'Melodic Min.':  [[0,'1'],[2,'2'],[3,'b3'],[5,'4'],[7,'5'],[9,'6'],[11,'7']],
+      'Locrian':       [[0,'1'],[1,'b2'],[3,'b3'],[5,'4'],[6,'b5'],[8,'b6'],[10,'b7']],
+      'Mixolydian':    [[0,'1'],[2,'2'],[4,'3'],[5,'4'],[7,'5'],[9,'6'],[10,'b7']],
+      'Lydian b7':     [[0,'1'],[2,'2'],[4,'3'],[6,'#4'],[7,'5'],[9,'6'],[10,'b7']],
+      'Mixolydian b6': [[0,'1'],[2,'2'],[4,'3'],[5,'4'],[7,'5'],[8,'b6'],[10,'b7']],
+      'Super Locrian': [[0,'1'],[1,'b2'],[3,'#2'],[4,'3'],[6,'b5'],[8,'#5'],[10,'b7']],
+      'Dim. h/w':      [[0,'1'],[1,'b2'],[3,'b3'],[4,'3'],[6,'#4'],[7,'5'],[9,'6'],[10,'b7']],
+      'Dim. w/h':      [[0,'1'],[2,'2'],[3,'b3'],[5,'4'],[6,'b5'],[8,'b6'],[9,'6'],[11,'7']],
+      'Blues':         [[0,'1'],[3,'b3'],[5,'4'],[6,'#4'],[7,'5'],[10,'b7']],
+      'Whole Tone':    [[0,'1'],[2,'2'],[4,'3'],[6,'#4'],[8,'#5'],[10,'b7']]
+    };
+
+    const LATARSKI_CHORDS = [
+      // Mayor (8)
+      { page:10, family:'Mayor', name:'Major Triad',        sym:'',        scale:'Ionian',        arp:[[0,'1'],[4,'3'],[7,'5']] },
+      { page:11, family:'Mayor', name:'Major 6th',          sym:'6',       scale:'Ionian',        arp:[[0,'1'],[4,'3'],[7,'5'],[9,'6']] },
+      { page:12, family:'Mayor', name:'Major 7th',          sym:'maj7',    scale:'Ionian',        arp:[[0,'1'],[4,'3'],[7,'5'],[11,'7']] },
+      { page:13, family:'Mayor', name:'Major 6/9',          sym:'6/9',     scale:'Ionian',        arp:[[0,'1'],[4,'3'],[7,'5'],[9,'6'],[2,'9']] },
+      { page:14, family:'Mayor', name:'Major 7b5 (Maj7#11)',sym:'maj7b5',  scale:'Lydian',        arp:[[0,'1'],[4,'3'],[6,'b5'],[11,'7']] },
+      { page:15, family:'Mayor', name:'Major 7#5',          sym:'maj7#5',  scale:'Lydian Aug',    arp:[[0,'1'],[4,'3'],[8,'#5'],[11,'7']] },
+      { page:16, family:'Mayor', name:'Major (add 9)',      sym:'add9',    scale:'Ionian',        arp:[[0,'1'],[4,'3'],[7,'5'],[2,'9']] },
+      { page:17, family:'Mayor', name:'Major 9th',          sym:'maj9',    scale:'Ionian',        arp:[[0,'1'],[4,'3'],[7,'5'],[11,'7'],[2,'9']] },
+      // Menor (9)
+      { page:18, family:'Menor', name:'Minor Triad',        sym:'m',       scale:'Dorian',        arp:[[0,'1'],[3,'b3'],[7,'5']] },
+      { page:19, family:'Menor', name:'Minor 6th',          sym:'m6',      scale:'Dorian',        arp:[[0,'1'],[3,'b3'],[7,'5'],[9,'6']] },
+      { page:20, family:'Menor', name:'Minor 6/9',          sym:'m6/9',    scale:'Dorian',        arp:[[0,'1'],[3,'b3'],[7,'5'],[9,'6'],[2,'9']] },
+      { page:21, family:'Menor', name:'Minor 7th',          sym:'m7',      scale:'Dorian',        arp:[[0,'1'],[3,'b3'],[7,'5'],[10,'b7']] },
+      { page:22, family:'Menor', name:'Minor #7 (m/maj7)',  sym:'m(maj7)', scale:'Melodic Min.',  arp:[[0,'1'],[3,'b3'],[7,'5'],[11,'7']] },
+      { page:23, family:'Menor', name:'Minor 7b5 (Half-Dim)',sym:'m7b5',   scale:'Locrian',       arp:[[0,'1'],[3,'b3'],[6,'b5'],[10,'b7']] },
+      { page:24, family:'Menor', name:'Minor (add 9)',      sym:'m(add9)', scale:'Dorian',        arp:[[0,'1'],[3,'b3'],[7,'5'],[2,'9']] },
+      { page:25, family:'Menor', name:'Minor 9th',          sym:'m9',      scale:'Dorian',        arp:[[0,'1'],[3,'b3'],[7,'5'],[10,'b7'],[2,'9']] },
+      { page:26, family:'Menor', name:'Minor 11th',         sym:'m11',     scale:'Dorian',        arp:[[0,'1'],[3,'b3'],[7,'5'],[10,'b7'],[5,'11']] },
+      // Dominante (15)
+      { page:27, family:'Dominante', name:'Dominant 7th',       sym:'7',       scale:'Mixolydian',    arp:[[0,'1'],[4,'3'],[7,'5'],[10,'b7']] },
+      { page:28, family:'Dominante', name:'Dominant 7b5 (7#11)',sym:'7b5',     scale:'Super Locrian', arp:[[0,'1'],[4,'3'],[6,'b5'],[10,'b7']] },
+      { page:29, family:'Dominante', name:'Dominant 7b9',       sym:'7b9',     scale:'Dim. h/w',      arp:[[0,'1'],[4,'3'],[7,'5'],[10,'b7'],[1,'b9']] },
+      { page:30, family:'Dominante', name:'Dominant 7#9',       sym:'7#9',     scale:'Blues',         arp:[[0,'1'],[4,'3'],[7,'5'],[10,'b7'],[3,'#9']] },
+      { page:31, family:'Dominante', name:'Dominant 7b5b9',     sym:'7b5b9',   scale:'Super Locrian', arp:[[0,'1'],[4,'3'],[6,'b5'],[10,'b7'],[1,'b9']] },
+      { page:32, family:'Dominante', name:'Dominant 7#5#9',     sym:'7#5#9',   scale:'Super Locrian', arp:[[0,'1'],[4,'3'],[8,'#5'],[10,'b7'],[3,'#9']] },
+      { page:33, family:'Dominante', name:'Dominant 7#5b9',     sym:'7#5b9',   scale:'Super Locrian', arp:[[0,'1'],[4,'3'],[8,'#5'],[10,'b7'],[1,'b9']] },
+      { page:34, family:'Dominante', name:'Dominant 7b5#9',     sym:'7b5#9',   scale:'Super Locrian', arp:[[0,'1'],[4,'3'],[6,'b5'],[10,'b7'],[3,'#9']] },
+      { page:35, family:'Dominante', name:'Dominant 9th',       sym:'9',       scale:'Mixolydian',    arp:[[0,'1'],[4,'3'],[7,'5'],[10,'b7'],[2,'9']] },
+      { page:36, family:'Dominante', name:'Dominant 9b5 (9#11)',sym:'9b5',     scale:'Lydian b7',     arp:[[0,'1'],[4,'3'],[6,'b5'],[10,'b7'],[2,'9']] },
+      { page:37, family:'Dominante', name:'Dominant 9#5 (Aug9)',sym:'9#5',     scale:'Mixolydian b6', arp:[[0,'1'],[4,'3'],[8,'#5'],[10,'b7'],[2,'9']] },
+      { page:38, family:'Dominante', name:'Dominant 13th',      sym:'13',      scale:'Mixolydian',    arp:[[0,'1'],[4,'3'],[7,'5'],[10,'b7'],[2,'9'],[9,'13']] },
+      { page:39, family:'Dominante', name:'Dominant 13b5',      sym:'13b5',    scale:'Lydian b7',     arp:[[0,'1'],[4,'3'],[6,'b5'],[10,'b7'],[9,'13']] },
+      { page:40, family:'Dominante', name:'Dominant 13b9',      sym:'13b9',    scale:'Dim. h/w',      arp:[[0,'1'],[4,'3'],[7,'5'],[10,'b7'],[1,'b9'],[9,'13']] },
+      { page:41, family:'Dominante', name:'Dominant 13#9',      sym:'13#9',    scale:'Dim. h/w',      arp:[[0,'1'],[4,'3'],[7,'5'],[10,'b7'],[3,'#9'],[9,'13']] },
+      // Suspendidos / Simétricos (5)
+      { page:42, family:'Suspendidos / Simétricos', name:'Suspended 7th',   sym:'7sus4', scale:'Mixolydian', arp:[[0,'1'],[5,'4'],[7,'5'],[10,'b7']] },
+      { page:43, family:'Suspendidos / Simétricos', name:'Suspended 9th',   sym:'9sus4', scale:'Mixolydian', arp:[[0,'1'],[5,'4'],[7,'5'],[10,'b7'],[2,'9']] },
+      { page:44, family:'Suspendidos / Simétricos', name:'Augmented Triad', sym:'aug',   scale:'Whole Tone', arp:[[0,'1'],[4,'3'],[8,'#5']] },
+      { page:45, family:'Suspendidos / Simétricos', name:'Augmented 7th',   sym:'7#5',   scale:'Whole Tone', arp:[[0,'1'],[4,'3'],[8,'#5'],[10,'b7']] },
+      { page:46, family:'Suspendidos / Simétricos', name:'Diminished 7th',  sym:'°7',    scale:'Dim. w/h',   arp:[[0,'1'],[3,'b3'],[6,'b5'],[9,'6']] }
+    ];
+
+    function getLatarskiFiveForms(rootPc) {
+      const wins = getCrespoWindowsForKey(rootPc);
+      const bassPrefs = [1, 0, 0, 2, 1];
+      return wins.map((win, idx) => ({
+        formNum: idx + 1,
+        win,
+        bassString: bassPrefs[idx]
+      }));
+    }
+
+    function buildChordVoicing(arpTones, startFret, endFret, rootPc, prefBassString = 0) {
+      const byPc = new Map(arpTones.map(t => [t.pc, t]));
+      let bassStr = -1;
+      // Buscar tónica en la cuerda preferida o adyacentes
+      const searchOrder = [prefBassString, 0, 1, 2].filter((v, i, a) => a.indexOf(v) === i);
+      for (const s of searchOrder) {
+        for (let f = startFret; f <= endFret; f++) {
+          const pc = ((STRING_OPEN_MIDI[s] + f) % 12 + 12) % 12;
+          if (pc === rootPc) { bassStr = s; break; }
+        }
+        if (bassStr >= 0) break;
+      }
+      if (bassStr < 0) bassStr = 0;
+
+      const notesList = [];
+      const mutedStrings = [];
+      const usedPcs = new Set();
+
+      for (let s = 0; s < bassStr; s++) mutedStrings.push(s);
+
+      for (let s = bassStr; s < 6; s++) {
+        const cands = [];
+        for (let f = startFret; f <= endFret; f++) {
+          const midi = STRING_OPEN_MIDI[s] + f;
+          const pc = ((midi % 12) + 12) % 12;
+          if (byPc.has(pc)) {
+            const info = byPc.get(pc);
+            cands.push({ string: s, fret: f, midi, pc, deg: info.deg, note: info.note, isRoot: pc === rootPc });
+          }
+        }
+        if (!cands.length) {
+          mutedStrings.push(s);
+          continue;
+        }
+        let pick = null;
+        if (s === bassStr) {
+          pick = cands.find(c => c.isRoot) || cands[0];
+        } else {
+          pick = cands.find(c => !usedPcs.has(c.pc)) || cands[0];
+        }
+        notesList.push(pick);
+        usedPcs.add(pick.pc);
+      }
+
+      // Si hay más de 4 notas y es un acorde de 4+, opcionalmente mantener hasta 5 tocables
+      return { notesList, mutedStrings };
+    }
+
+    /* =========================================================================
+       8. RENDERIZADO PARTE I (NÉSTOR CRESPO) Y PARTE II (DON LATARSKI)
+       ========================================================================= */
+    function renderExtraTable(type) {
+      if (type === 'modes') {
+        const rows = [
+          ['Jónica','I','Cmaj7','C Mayor','1 3 5 7','9 11 6','11J (F)'],
+          ['Dórica','II','Cm7','Bb Mayor','1 b3 5 b7','9 11 6','6M (A)'],
+          ['Frigia','III','Cm7','Ab Mayor','1 b3 5 b7','b9 11 b6','b9 (Db)'],
+          ['Lidia','IV','Cmaj7','G Mayor','1 3 5 7','9 #11 6','#11 (F#)'],
+          ['Mixolidia','V','C7','F Mayor','1 3 5 b7','9 11 13','b7 (Bb)'],
+          ['Eólica','VI','Cm7','Eb Mayor','1 b3 5 b7','9 11 b6','b6 (Ab)'],
+          ['Locria','VII','Cø','Db Mayor','1 b3 b5 b7','b9 11 b13','b5 (Gb)']
+        ];
+        return `
+          <div class="mt-6 avoid-break">
+            <h4 class="text-sm font-bold uppercase tracking-wider text-amber-800 mb-2">Cuadro Resumen — 7 Modos Griegos</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse border border-slate-200">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-800">
+                    <th class="border border-slate-200 px-2.5 py-2 text-left">Escala</th>
+                    <th class="border border-slate-200 px-2 py-2">Grado</th>
+                    <th class="border border-slate-200 px-2.5 py-2 text-left">Acorde</th>
+                    <th class="border border-slate-200 px-2.5 py-2 text-left">Relativo Mayor</th>
+                    <th class="border border-slate-200 px-2.5 py-2 text-left">Notas Acorde</th>
+                    <th class="border border-slate-200 px-2.5 py-2 text-left">Tensiones</th>
+                    <th class="border border-slate-200 px-2.5 py-2 text-left">Nota Caract.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(r => `<tr>${r.map((c,i) => `<td class="border border-slate-200 px-2.5 py-1.5 ${i===0?'font-bold':''}">${c}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+      if (type === 'symmetric') {
+        const rows = [
+          ['Cromática','½ – ½','C C# D D# E F F# G G# A A# B'],
+          ['Disminuida','Tono – ½','C D Eb F Gb Ab A B'],
+          ['Dominante Disminuida','½ – Tono','C Db D# E F# G A Bb'],
+          ['Tonal','Tono – Tono','C D E F# G# A#'],
+          ['Tonal Aumentada','2.ª aum. – ½','C D# E G G# B']
+        ];
+        return `
+          <div class="mt-6 avoid-break">
+            <h4 class="text-sm font-bold uppercase tracking-wider text-amber-800 mb-2">Cuadro Resumen — Escalas Simétricas</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse border border-slate-200">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-800">
+                    <th class="border border-slate-200 px-3 py-2 text-left">Escala</th>
+                    <th class="border border-slate-200 px-3 py-2 text-left">Estructura</th>
+                    <th class="border border-slate-200 px-3 py-2 text-left">Grados en Do (C)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(r => `<tr><td class="border border-slate-200 px-3 py-1.5 font-bold">${r[0]}</td><td class="border border-slate-200 px-3 py-1.5">${r[1]}</td><td class="border border-slate-200 px-3 py-1.5 font-mono-tab">${r[2]}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function renderAllLessons() {
+      const root = document.getElementById('crespoLessonsRoot');
+      if (!root) return;
+
+      const keyObj = LATARSKI_KEYS.find(k => k.pc === currentCrespoKeyPc) || LATARSKI_KEYS[0];
+      const wins = getCrespoWindowsForKey(keyObj.pc);
+
+      const subEl = document.getElementById('crespoCoverSubtitle');
+      if (subEl) {
+        subEl.innerHTML = `Basado en la obra original de <strong>Néstor Crespo</strong> — Edición Completa Adaptada en <strong>${keyObj.name}</strong>`;
+      }
+      const noteEl = document.getElementById('crespoStudyNote');
+      if (noteEl) {
+        noteEl.innerHTML = `<strong>Cómo estudiar este cuaderno:</strong> Todos los diagramas, pentagramas y tablaturas están adaptados a la tonalidad de <strong>${keyObj.name}</strong>. Practica cada ejercicio primero en la <strong>Fórmula 1</strong> con metrónomo (respetando los rangos de BPM indicados) y luego transpórtalo a las cuatro fórmulas restantes, enlazando siempre por nota común o vecina.`;
+      }
+
+      let html = '';
+
+      CRESPO_LESSONS.forEach(lesson => {
+        const itemsHtml = lesson.items.map(item => {
+          const tones = transposeCrespoTones(item.tones, keyObj.pc);
+          const chordLabel = transposeCrespoChordLabel(item.chord, keyObj.sym);
+          const staffSvg = renderStructureStaffSVG(tones, chordLabel, new Set(item.chordDegs), keyObj.pc);
+
+          const formulasHtml = wins.map((w, idx) => `
+            <div class="diagram-box">
+              <div class="text-sm font-bold text-slate-900">Fórmula ${idx + 1} <span class="font-normal text-slate-500">(Tr. ${w[0]}–${w[1]} · ${toRoman(w[0])})</span></div>
+              ${renderFretboardSVG(tones, w[0], w[1], keyObj.pc)}
+            </div>
+          `).join('');
+
+          return `
+            <div class="mb-7 last:mb-0">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-2 mb-3">
+                <h4 class="text-xl font-bold text-slate-900">${item.name} <span class="text-amber-700 font-mono-tab text-base ml-1">${chordLabel}</span></h4>
+                <span class="text-xs font-semibold text-slate-500">5 Fórmulas en ${keyObj.name}</span>
+              </div>
+              <div class="staff-container mb-3 avoid-break">${staffSvg}</div>
+              <div class="formulas-grid">${formulasHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        // Ejercicios basados en el primer elemento de la lección
+        const exSuite = buildExerciseSuite(lesson.items[0], keyObj.pc);
+        const exHtml = exSuite.map(ex => `
+          <div class="mb-4 last:mb-0 avoid-break">
+            <div class="text-sm font-bold text-slate-900 mb-0.5">${ex.title}</div>
+            <p class="text-xs text-slate-600 mb-2">${ex.desc}</p>
+            <div class="staff-container mb-1.5">${renderExerciseStaffSVG(ex.events, { triplet: ex.triplet })}</div>
+            <div class="tab-block">${formatTab(ex.events)}</div>
+          </div>
+        `).join('');
+
+        const appStaff = renderRhythmStaffSVG(lesson.appBars, `Aplicación / Progresión · ${lesson.appTracks} · Blancas, Negras y Corcheas (♩ = 120 a 160)`);
+
+        html += `
+          <section id="sec-lesson-${lesson.num}" class="lesson-card" data-part="1">
+            <div class="border-b-2 border-amber-700 pb-2.5 mb-4">
+              <p class="text-xs font-bold uppercase tracking-widest text-amber-700">Lección ${lesson.num} de 20</p>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${lesson.title}</h3>
+              <p class="text-sm italic text-slate-600 mt-1">${lesson.quote}</p>
+            </div>
+
+            ${itemsHtml}
+            ${lesson.extraTable ? renderExtraTable(lesson.extraTable) : ''}
+
+            <div class="mt-7 pt-5 border-t border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h4 class="text-lg font-extrabold text-slate-900">Ejercicio ${lesson.num} — Técnica (Pentagrama + TAB en Fórmula 1)</h4>
+                <span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">Tonalidad: ${keyObj.name}</span>
+              </div>
+              ${exHtml}
+
+              <div class="mt-5 pt-4 border-t border-slate-200 avoid-break">
+                <div class="text-sm font-bold text-slate-900 mb-1">Aplicación y Enlaces por Nota Común / Vecina</div>
+                <div class="staff-container">${appStaff}</div>
+              </div>
+            </div>
+          </section>
+        `;
+      });
+
+      // Lección 20: Cuadro Maestro + Autoevaluación
+      html += `
+        <section id="sec-lesson-20" class="lesson-card" data-part="1">
+          <div class="border-b-2 border-amber-700 pb-2.5 mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-amber-700">Lección 20 de 20</p>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Cuadro Maestro: Estructura de Escalas y Autoevaluación</h3>
+              <p class="text-sm italic text-slate-600 mt-1">«Yo no imparto enseñanza al que no se esfuerza sinceramente en aprender.» — Confucio</p>
+            </div>
+            <button id="toggleAnswersBtn" type="button" class="no-print px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-700 hover:bg-amber-600 text-white transition">
+              ${showL20Answers ? 'Ocultar Respuestas (Modo Autoevaluación)' : 'Mostrar Respuestas (Modo Referencia)'}
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse border border-slate-200">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800">
+                  <th class="border border-slate-200 px-3 py-2 text-left">Especie</th>
+                  <th class="border border-slate-200 px-3 py-2 text-left">Escala</th>
+                  <th class="border border-slate-200 px-3 py-2 text-left">Grados (Estructura)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${L20_MASTER_ROWS.map(r => `
+                  <tr>
+                    <td class="border border-slate-200 px-3 py-1.5 font-mono-tab font-bold text-amber-800">${r.sp}</td>
+                    <td class="border border-slate-200 px-3 py-1.5 font-semibold">${r.scale}</td>
+                    <td class="border border-slate-200 px-3 py-1.5 font-mono-tab text-xs">${showL20Answers ? r.gr : '<span class="text-slate-400 italic">____________________________________</span>'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+
+      // Apéndice: 55 Tracks de Audio
+      html += `
+        <section id="sec-appendix" class="lesson-card" data-part="1">
+          <div class="border-b-2 border-amber-700 pb-2.5 mb-5">
+            <p class="text-xs font-bold uppercase tracking-widest text-amber-700">Apéndice · Pistas de Acompañamiento</p>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Listado Completo de los 55 Tracks de Audio</h3>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <h4 class="text-sm font-bold uppercase tracking-wider text-amber-800 mb-2">Acordes de Séptima (01–18) y Tríadas (19–26)</h4>
+              <table class="w-full text-xs border-collapse border border-slate-200">
+                <thead>
+                  <tr class="bg-slate-100">
+                    <th class="border border-slate-200 px-2 py-1.5">Pista</th>
+                    <th class="border border-slate-200 px-2 py-1.5 text-left">Especie</th>
+                    <th class="border border-slate-200 px-2 py-1.5 text-left">Acordes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${TRACKS_STATIC.map(t => `<tr><td class="border border-slate-200 px-2 py-1 text-center font-bold">${t[0]}</td><td class="border border-slate-200 px-2 py-1 font-mono-tab">${t[1]}</td><td class="border border-slate-200 px-2 py-1 font-mono-tab">${t[2]}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold uppercase tracking-wider text-amber-800 mb-2">Progresiones Armónicas (27–55)</h4>
+              <table class="w-full text-xs border-collapse border border-slate-200">
+                <thead>
+                  <tr class="bg-slate-100">
+                    <th class="border border-slate-200 px-2 py-1.5">Pista</th>
+                    <th class="border border-slate-200 px-2 py-1.5 text-left">Progresión</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${TRACKS_PROG.map(t => `<tr><td class="border border-slate-200 px-2 py-1 text-center font-bold">${t[0]}</td><td class="border border-slate-200 px-2 py-1 font-mono-tab">${t[1]}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+
+      root.innerHTML = html;
+      applyViewModeVisibility();
+    }
+
+    function renderLatarskiBook() {
+      const idxGrid = document.getElementById('latarskiIndexGrid');
+      const root = document.getElementById('latarskiChordsRoot');
+      if (!idxGrid || !root) return;
+
+      const keyObj = LATARSKI_KEYS.find(k => k.pc === currentLatarskiKeyPc) || LATARSKI_KEYS[0];
+      const families = ['Mayor', 'Menor', 'Dominante', 'Suspendidos / Simétricos'];
+
+      idxGrid.innerHTML = families.map(fam => {
+        const items = LATARSKI_CHORDS.filter(c => c.family === fam);
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2.5">${fam} (${items.length})</h3>
+            <div class="flex flex-wrap gap-1.5">
+              ${items.map(c => `
+                <button type="button" data-jump-id="sec-latarski-${c.page}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-amber-600 text-xs transition">
+                  <strong class="font-mono-tab text-slate-900">${keyObj.sym}${c.sym}</strong> <span class="text-slate-500">· p.${c.page}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const forms = getLatarskiFiveForms(keyObj.pc);
+
+      root.innerHTML = LATARSKI_CHORDS.map(c => {
+        const arpTones = buildTransposedTones(c.arp, keyObj.pc, keyObj.preferFlats);
+        const scalePairs = LATARSKI_SCALES[c.scale] || LATARSKI_SCALES['Ionian'];
+        const scaleTones = buildTransposedTones(scalePairs, keyObj.pc, keyObj.preferFlats);
+        const fullSym = `${keyObj.sym}${c.sym}`;
+        const staffSvg = renderStructureStaffSVG(scaleTones, `${fullSym} · ${c.scale}`, new Set(arpTones.map(t => t.deg)), keyObj.pc);
+
+        const rowsHtml = forms.map(fm => {
+          const [sf, ef] = fm.win;
+          const { notesList: chordNotes, mutedStrings } = buildChordVoicing(arpTones, sf, ef, keyObj.pc, fm.bassString);
+          const arpNotes = getWindowNotes(arpTones, sf, ef, keyObj.pc);
+          const scaleNotes = getWindowNotes(scaleTones, sf, ef, keyObj.pc);
+
+          return `
+            <div class="latarski-row">
+              <div class="diagram-box">
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">Forma ${fm.formNum} · Acorde (Tr. ${sf}–${ef})</div>
+                ${renderLatarskiDiagramSVG({ notesList: chordNotes, startFret: sf, endFret: ef, mutedStrings })}
+              </div>
+              <div class="diagram-box">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Forma ${fm.formNum} · Arpegio</div>
+                ${renderLatarskiDiagramSVG({ notesList: arpNotes, startFret: sf, endFret: ef })}
+              </div>
+              <div class="diagram-box">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Forma ${fm.formNum} · Escala (${c.scale})</div>
+                ${renderLatarskiDiagramSVG({ notesList: scaleNotes, startFret: sf, endFret: ef })}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section id="sec-latarski-${c.page}" class="lesson-card" data-part="2">
+            <div class="border-b-2 border-amber-700 pb-2.5 mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-amber-700">Don Latarski · Página ${c.page} · ${c.family}</p>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${c.name} <span class="font-mono-tab text-amber-700 text-xl ml-1">${fullSym}</span></h3>
+              </div>
+              <div class="text-xs font-semibold text-slate-600">Escala / Modo: <strong class="text-slate-900">${c.scale}</strong></div>
+            </div>
+
+            <div class="staff-container mb-4 avoid-break">${staffSvg}</div>
+            <div>${rowsHtml}</div>
+          </section>
+        `;
+      }).join('');
+
+      applyViewModeVisibility();
+    }
+
+    /* =========================================================================
+       9. PARTE III: DIAPASÓN COMPLETO + CONSTRUCTOR DE ACORDES Y PROGRESIONES
+       ========================================================================= */
+    const fbState = {
+      source: 'crespo',            // 'crespo' | 'latarski' | 'chords'
+      crespoIdx: 0,
+      crespoKeyPc: 0,
+      crespoFormula: 'all',        // 'all' | '1'..'5'
+      latarskiIdx: 2,              // Major 7th
+      latarskiDivision: 'scale',   // 'chord' | 'arpeggio' | 'scale'
+      latarskiForm: 'all',         // 'all' | '1'..'5'
+      showOutsideDimmed: true,
+      chordMode: 'progression',    // 'single' | 'progression'
+      chordKeyPc: 0,
+      chordTypeId: 'maj',
+      chordVoicingStyle: 'triads', // 'open' | 'triads' | 'barre' | 'seventh'
+      triadStringSet: '1-3',       // '1-3' | '2-4' | '3-5' | '4-6'
+      progressionId: 'ii_V_I',
+      progActiveStep: 'all',       // 'all' | '0'..'3'
+      customProg: [
+        { semi: 0, typeId: 'maj7' },
+        { semi: 9, typeId: 'm7' },
+        { semi: 2, typeId: 'm7' },
+        { semi: 7, typeId: '7' }
+      ],
+      showShapeLines: true,
+      showVoiceLeading: true
+    };
+
+    const CHORD_BUILDER_TYPES = [
+      { id: 'maj',   name: 'Tríada Mayor',          sym: '',      tones: [[0,'1'],[4,'3'],[7,'5']] },
+      { id: 'min',   name: 'Tríada Menor',          sym: 'm',     tones: [[0,'1'],[3,'b3'],[7,'5']] },
+      { id: 'aug',   name: 'Tríada Aumentada',      sym: 'aug',   tones: [[0,'1'],[4,'3'],[8,'#5']] },
+      { id: 'dim',   name: 'Tríada Disminuida',     sym: 'dim',   tones: [[0,'1'],[3,'b3'],[6,'b5']] },
+      { id: 'sus4',  name: 'Suspendido 4 (sus4)',   sym: 'sus4',  tones: [[0,'1'],[5,'4'],[7,'5']] },
+      { id: 'maj7',  name: 'Mayor 7 (maj7)',        sym: 'maj7',  tones: [[0,'1'],[4,'3'],[7,'5'],[11,'7']] },
+      { id: '7',     name: 'Dominante 7 (7)',       sym: '7',     tones: [[0,'1'],[4,'3'],[7,'5'],[10,'b7']] },
+      { id: 'm7',    name: 'Menor 7 (m7)',          sym: 'm7',    tones: [[0,'1'],[3,'b3'],[7,'5'],[10,'b7']] },
+      { id: 'm7b5',  name: 'Semidisminuido (m7b5)', sym: 'm7b5',  tones: [[0,'1'],[3,'b3'],[6,'b5'],[10,'b7']] },
+      { id: 'dim7',  name: 'Disminuido 7 (°7)',     sym: '°7',    tones: [[0,'1'],[3,'b3'],[6,'b5'],[9,'bb7']] },
+      { id: '6',     name: 'Mayor 6 (6)',           sym: '6',     tones: [[0,'1'],[4,'3'],[7,'5'],[9,'6']] }
+    ];
+
+    const CHORD_PROGRESSIONS = [
+      {
+        id: 'ii_V_I',
+        name: 'II – V – I (Mayor · Jazz)',
+        steps: [
+          { semi: 2, typeId: 'm7',   roman: 'IIm7' },
+          { semi: 7, typeId: '7',    roman: 'V7' },
+          { semi: 0, typeId: 'maj7', roman: 'Imaj7' }
+        ]
+      },
+      {
+        id: 'ii_V_i_min',
+        name: 'IIø – V7 – Im7 (Menor · Jazz)',
+        steps: [
+          { semi: 2, typeId: 'm7b5', roman: 'IIø' },
+          { semi: 7, typeId: '7',    roman: 'V7' },
+          { semi: 0, typeId: 'm7',   roman: 'Im7' }
+        ]
+      },
+      {
+        id: 'I_V_vi_IV',
+        name: 'I – V – vi – IV (Pop / Rock)',
+        steps: [
+          { semi: 0, typeId: 'maj', roman: 'I' },
+          { semi: 7, typeId: 'maj', roman: 'V' },
+          { semi: 9, typeId: 'min', roman: 'vi' },
+          { semi: 5, typeId: 'maj', roman: 'IV' }
+        ]
+      },
+      {
+        id: 'I_vi_ii_V',
+        name: 'I – vi – II – V (Turnaround)',
+        steps: [
+          { semi: 0, typeId: 'maj7', roman: 'Imaj7' },
+          { semi: 9, typeId: 'm7',   roman: 'VIm7' },
+          { semi: 2, typeId: 'm7',   roman: 'IIm7' },
+          { semi: 7, typeId: '7',    roman: 'V7' }
+        ]
+      },
+      {
+        id: 'blues_I_IV_V',
+        name: 'I7 – IV7 – V7 (Blues)',
+        steps: [
+          { semi: 0, typeId: '7', roman: 'I7' },
+          { semi: 5, typeId: '7', roman: 'IV7' },
+          { semi: 7, typeId: '7', roman: 'V7' }
+        ]
+      },
+      {
+        id: 'I_IV_V',
+        name: 'I – IV – V (Cadencia Clásica)',
+        steps: [
+          { semi: 0, typeId: 'maj', roman: 'I' },
+          { semi: 5, typeId: 'maj', roman: 'IV' },
+          { semi: 7, typeId: 'maj', roman: 'V' }
+        ]
+      },
+      {
+        id: 'custom',
+        name: 'Progresión Personalizada (4 Acordes)',
+        steps: []
+      }
+    ];
+
+    const SHAPE_PALETTE = [
+      { line: '#d97706', border: '#b45309', badgeBg: '#9a3412' },
+      { line: '#2563eb', border: '#1d4ed8', badgeBg: '#1d4ed8' },
+      { line: '#059669', border: '#047857', badgeBg: '#047857' },
+      { line: '#7c3aed', border: '#6d28d9', badgeBg: '#6d28d9' }
+    ];
+
+    const TRIAD_STRING_SETS = {
+      '1-3': [3, 4, 5],
+      '2-4': [2, 3, 4],
+      '3-5': [1, 2, 3],
+      '4-6': [0, 1, 2]
+    };
+
+    function getChordBuilderObj(typeId) {
+      return CHORD_BUILDER_TYPES.find(c => c.id === typeId) || CHORD_BUILDER_TYPES[0];
+    }
+
+    function buildOpenVoicing(tones, rootPc) {
+      const byPc = new Map(tones.map(t => [t.pc, t]));
+      let bassStr = -1, bassFret = 99;
+      for (let s = 0; s <= 2; s++) {
+        for (let f = 0; f <= 4; f++) {
+          const pc = ((STRING_OPEN_MIDI[s] + f) % 12 + 12) % 12;
+          if (pc === rootPc && f < bassFret) { bassStr = s; bassFret = f; break; }
+        }
+        if (bassStr >= 0) break;
+      }
+      if (bassStr < 0) bassStr = 0;
+
+      const notes = [], mutedStrings = [], usedPcs = new Set();
+      for (let s = 0; s < bassStr; s++) mutedStrings.push(s);
+
+      for (let s = bassStr; s < 6; s++) {
+        const cands = [];
+        for (let f = 0; f <= 4; f++) {
+          const midi = STRING_OPEN_MIDI[s] + f;
+          const pc = ((midi % 12) + 12) % 12;
+          if (byPc.has(pc)) {
+            const info = byPc.get(pc);
+            cands.push({ string: s, fret: f, midi, pc, deg: info.deg, note: info.note, isRoot: pc === rootPc });
+          }
+        }
+        if (!cands.length) { mutedStrings.push(s); continue; }
+        const pick = (s === bassStr)
+          ? (cands.find(c => c.isRoot) || cands[0])
+          : (cands.find(c => c.fret === 0 && !usedPcs.has(c.pc))
+            || cands.find(c => !usedPcs.has(c.pc))
+            || cands.find(c => c.fret === 0)
+            || cands[0]);
+        notes.push(pick);
+        usedPcs.add(pick.pc);
+      }
+      return { notes, mutedStrings, barreFret: null, barreStrings: [] };
+    }
+
+    function buildTriadVoicings(tones, rootPc, stringSetKey = '1-3', targetCenterFret = null) {
+      const triadTones = tones.slice(0, 3);
+      const strings = TRIAD_STRING_SETS[stringSetKey] || [3, 4, 5];
+      const byPc = new Map(triadTones.map(t => [t.pc, t]));
+      const reqPcs = triadTones.map(t => t.pc);
+
+      const perString = strings.map(s => {
+        const list = [];
+        for (let f = 0; f <= 19; f++) {
+          const midi = STRING_OPEN_MIDI[s] + f;
+          const pc = ((midi % 12) + 12) % 12;
+          if (byPc.has(pc)) {
+            const info = byPc.get(pc);
+            list.push({ string: s, fret: f, midi, pc, deg: info.deg, note: info.note, isRoot: pc === rootPc });
+          }
+        }
+        return list;
+      });
+
+      const found = [];
+      for (const n0 of perString[0]) {
+        for (const n1 of perString[1]) {
+          if (n1.pc === n0.pc) continue;
+          for (const n2 of perString[2]) {
+            if (n2.pc === n0.pc || n2.pc === n1.pc) continue;
+            const pcs = new Set([n0.pc, n1.pc, n2.pc]);
+            if (reqPcs.every(p => pcs.has(p))) {
+              const frets = [n0.fret, n1.fret, n2.fret];
+              const minF = Math.min(...frets), maxF = Math.max(...frets);
+              if (maxF - minF <= 4) {
+                const invName = n0.isRoot ? 'Fund.' : (n0.deg.includes('3') || n0.deg === '4' ? '1.ª Inv.' : '2.ª Inv.');
+                found.push({
+                  notes: [n0, n1, n2],
+                  mutedStrings: [0,1,2,3,4,5].filter(s => !strings.includes(s)),
+                  minF, maxF, center: (minF + maxF) / 2, invName,
+                  barreFret: null, barreStrings: []
+                });
+              }
+            }
+          }
+        }
+      }
+      found.sort((a, b) => a.center - b.center);
+
+      if (targetCenterFret !== null) {
+        if (!found.length) return [];
+        let best = found[0], bestDist = Math.abs(found[0].center - targetCenterFret);
+        found.forEach(v => {
+          const d = Math.abs(v.center - targetCenterFret);
+          if (d < bestDist) { best = v; bestDist = d; }
+        });
+        return [best];
+      }
+
+      const spaced = [];
+      found.forEach(v => {
+        if (!spaced.length || v.minF > spaced[spaced.length - 1].maxF + 1) spaced.push(v);
+      });
+      return spaced.slice(0, 4);
+    }
+
+    function buildBarreVoicings(tones, rootPc, targetCenterFret = null) {
+      const byPc = new Map(tones.map(t => [t.pc, t]));
+      const results = [];
+
+      const buildAtBarre = (bassStr, barreFret) => {
+        const notes = [], mutedStrings = [], usedPcs = new Set();
+        for (let s = 0; s < bassStr; s++) mutedStrings.push(s);
+
+        for (let s = bassStr; s < 6; s++) {
+          const cands = [];
+          for (let f = barreFret; f <= Math.min(20, barreFret + 3); f++) {
+            const midi = STRING_OPEN_MIDI[s] + f;
+            const pc = ((midi % 12) + 12) % 12;
+            if (byPc.has(pc)) {
+              const info = byPc.get(pc);
+              cands.push({ string: s, fret: f, midi, pc, deg: info.deg, note: info.note, isRoot: pc === rootPc });
+            }
+          }
+          if (!cands.length) { mutedStrings.push(s); continue; }
+          const pick = (s === bassStr)
+            ? (cands.find(c => c.fret === barreFret && c.isRoot) || cands[0])
+            : (cands.find(c => !usedPcs.has(c.pc)) || cands.find(c => c.fret === barreFret) || cands[0]);
+          notes.push(pick);
+          usedPcs.add(pick.pc);
+        }
+
+        const barreStrings = notes.filter(n => n.fret === barreFret).map(n => n.string);
+        const frets = notes.map(n => n.fret);
+        const minF = Math.min(...frets), maxF = Math.max(...frets);
+        return {
+          notes, mutedStrings, minF, maxF, center: (minF + maxF) / 2,
+          invName: `Barra ${6 - bassStr}.ª (Tr. ${barreFret})`,
+          barreFret: barreStrings.length >= 2 ? barreFret : null,
+          barreStrings
+        };
+      };
+
+      [0, 1].forEach(bassStr => {
+        for (let f = 1; f <= 16; f++) {
+          const pc = ((STRING_OPEN_MIDI[bassStr] + f) % 12 + 12) % 12;
+          if (pc === rootPc) results.push(buildAtBarre(bassStr, f));
+        }
+      });
+
+      results.sort((a, b) => a.center - b.center);
+      if (targetCenterFret !== null) {
+        if (!results.length) return [];
+        let best = results[0], bestDist = Math.abs(results[0].center - targetCenterFret);
+        results.forEach(v => {
+          const d = Math.abs(v.center - targetCenterFret);
+          if (d < bestDist) { best = v; bestDist = d; }
+        });
+        return [best];
+      }
+
+      const spaced = [];
+      results.forEach(v => {
+        if (!spaced.length || v.minF > spaced[spaced.length - 1].maxF + 1) spaced.push(v);
+      });
+      return spaced.slice(0, 3);
+    }
+
+    function buildSeventhVoicings(tones, rootPc, targetCenterFret = null) {
+      const targetZones = targetCenterFret !== null
+        ? [Math.max(1, Math.round(targetCenterFret - 2))]
+        : [1, 6, 11, 16];
+
+      const results = [];
+      targetZones.forEach((sFret, idx) => {
+        const eFret = Math.min(20, sFret + 4);
+        const { notesList, mutedStrings } = buildChordVoicing(tones, sFret, eFret, rootPc, idx % 2 === 0 ? 0 : 1);
+        if (notesList.length >= 3) {
+          const frets = notesList.map(n => n.fret);
+          const minF = Math.min(...frets), maxF = Math.max(...frets);
+          results.push({
+            notes: notesList, mutedStrings, minF, maxF, center: (minF + maxF) / 2,
+            invName: `Pos. ${idx + 1} (Tr. ${minF}–${maxF})`,
+            barreFret: null, barreStrings: []
+          });
+        }
+      });
+      return results;
+    }
+
+    function buildSingleChordShapes(typeId, rootPc, voicingStyle, triadStringSet) {
+      const chordObj = getChordBuilderObj(typeId);
+      const keyObj = LATARSKI_KEYS.find(k => k.pc === rootPc) || LATARSKI_KEYS[0];
+      const tones = buildTransposedTones(chordObj.tones, rootPc, keyObj.preferFlats);
+      const fullSym = `${keyObj.sym}${chordObj.sym}`;
+
+      let voicings = [];
+      if (voicingStyle === 'open') {
+        const v = buildOpenVoicing(tones, rootPc);
+        const fr = v.notes.map(n => n.fret);
+        voicings = [{ ...v, minF: Math.min(...fr), maxF: Math.max(...fr), invName: 'Abierta' }];
+      } else if (voicingStyle === 'triads') {
+        voicings = buildTriadVoicings(tones, rootPc, triadStringSet, null);
+      } else if (voicingStyle === 'barre') {
+        voicings = buildBarreVoicings(tones, rootPc, null);
+      } else {
+        voicings = buildSeventhVoicings(tones, rootPc, null);
+      }
+
+      return {
+        tones, fullSym, chordObj,
+        shapes: voicings.map((v, i) => {
+          const pal = SHAPE_PALETTE[i % SHAPE_PALETTE.length];
+          return {
+            label: `${fullSym} · ${v.invName}`,
+            color: pal.line, border: pal.border, badgeBg: pal.badgeBg,
+            notes: v.notes, mutedStrings: v.mutedStrings,
+            minF: v.minF, maxF: v.maxF,
+            barreFret: v.barreFret, barreStrings: v.barreStrings || []
+          };
+        })
+      };
+    }
+
+    function buildProgressionShapes(progressionId, rootPc, voicingStyle, triadStringSet) {
+      const keyObj = LATARSKI_KEYS.find(k => k.pc === rootPc) || LATARSKI_KEYS[0];
+      const prog = CHORD_PROGRESSIONS.find(p => p.id === progressionId) || CHORD_PROGRESSIONS[0];
+      const steps = progressionId === 'custom'
+        ? fbState.customProg.map((st, idx) => ({ ...st, roman: `Acorde ${idx + 1}` }))
+        : prog.steps;
+
+      const zoneCenters = steps.length === 3 ? [3, 9, 15] : [2, 7, 12, 17];
+      const shapes = [];
+
+      steps.forEach((st, idx) => {
+        const chordPc = (rootPc + st.semi) % 12;
+        const chordKeyObj = LATARSKI_KEYS.find(k => k.pc === chordPc) || LATARSKI_KEYS[0];
+        const chordObj = getChordBuilderObj(st.typeId);
+        const tones = buildTransposedTones(chordObj.tones, chordPc, keyObj.preferFlats);
+        const fullSym = `${chordKeyObj.sym}${chordObj.sym}`;
+        const pal = SHAPE_PALETTE[idx % SHAPE_PALETTE.length];
+        const centerTarget = zoneCenters[idx] ?? (3 + idx * 5);
+
+        let v = null;
+        if (voicingStyle === 'open') {
+          if (idx === 0 || fbState.progActiveStep !== 'all') {
+            v = buildOpenVoicing(tones, chordPc);
+          } else {
+            const bv = buildBarreVoicings(tones, chordPc, centerTarget);
+            v = bv[0] || buildOpenVoicing(tones, chordPc);
+          }
+        } else if (voicingStyle === 'triads') {
+          v = buildTriadVoicings(tones, chordPc, triadStringSet, centerTarget)[0];
+        } else if (voicingStyle === 'barre') {
+          v = buildBarreVoicings(tones, chordPc, centerTarget)[0];
+        } else {
+          v = buildSeventhVoicings(tones, chordPc, centerTarget)[0];
+        }
+
+        if (v && v.notes && v.notes.length) {
+          const fr = v.notes.map(n => n.fret);
+          shapes.push({
+            stepIndex: idx, roman: st.roman, fullSym, tones, chordPc,
+            label: `${idx + 1}. ${fullSym} (${st.roman})`,
+            color: pal.line, border: pal.border, badgeBg: pal.badgeBg,
+            notes: v.notes, mutedStrings: v.mutedStrings || [],
+            minF: Math.min(...fr), maxF: Math.max(...fr),
+            barreFret: v.barreFret || null, barreStrings: v.barreStrings || []
+          });
+        }
+      });
+
+      return { progName: prog.name, shapes };
+    }
+
+    function renderHorizontalFretboardSVG({
+      tones, rootPc, highlightWin = null, highlightLabel = '',
+      exactNotes = null, mutedStrings = [], showOutsideDimmed = true,
+      chordShapes = null, showShapeLines = true, showVoiceLeading = true
+    }) {
+      const totalFrets = 22;
+      const marginLeft = 64, marginRight = 24, marginTop = 44, marginBottom = 34;
+      const stringGap = 38;
+      const neckH = 5 * stringGap;
+
+      const fretX = [marginLeft];
+      let curX = marginLeft;
+      for (let f = 1; f <= totalFrets; f++) {
+        curX += Math.max(40, 62 - f * 0.85);
+        fretX.push(curX);
+      }
+
+      const width = curX + marginRight;
+      const height = marginTop + neckH + marginBottom;
+      const serifFont = "'Crimson Pro', Georgia, serif";
+      const mutedSet = new Set(mutedStrings);
+      const th = getSvgTheme();
+
+      const getFretCenterX = (f) => f === 0 ? marginLeft - 24 : (fretX[f - 1] + fretX[f]) / 2;
+      const getStringY = (s) => marginTop + (5 - s) * stringGap;
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+      svg += `<defs>
+        <marker id="vlArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="${th.muted}"/>
+        </marker>
+      </defs>`;
+
+      // Fondo del mástil
+      svg += `<rect x="${marginLeft}" y="${marginTop}" width="${curX - marginLeft}" height="${neckH}" fill="${th.neckBg}" stroke="${th.neckBorder}" stroke-width="1"/>`;
+
+      // Ventana resaltada (Escalas / Fórmulas)
+      if (!chordShapes && highlightWin) {
+        const [ws, we] = highlightWin;
+        const rx = fretX[Math.max(0, ws - 1)];
+        const rxEnd = fretX[Math.min(totalFrets, we)];
+        svg += `<rect x="${rx}" y="${marginTop - 4}" width="${rxEnd - rx}" height="${neckH + 8}" rx="6" fill="${th.hlWinFill}" fill-opacity="${th.hlWinOpacity}" stroke="${th.hlWinStroke}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+        if (highlightLabel) {
+          svg += `<text x="${(rx + rxEnd) / 2}" y="${marginTop - 13}" text-anchor="middle" font-family="${serifFont}" font-size="13" font-weight="800" fill="${th.accent}">${highlightLabel}</text>`;
+        }
+      }
+
+      // Cajas y etiquetas para Acordes / Progresiones
+      if (chordShapes && chordShapes.length) {
+        chordShapes.forEach(sh => {
+          const xStart = sh.minF === 0 ? marginLeft - 38 : fretX[Math.max(0, sh.minF - 1)] + 2;
+          const xEnd = fretX[Math.min(totalFrets, Math.max(1, sh.maxF))] - 2;
+          const boxW = Math.max(44, xEnd - xStart);
+          const midX = xStart + boxW / 2;
+          svg += `<rect x="${xStart}" y="${marginTop - 5}" width="${boxW}" height="${neckH + 10}" rx="8" fill="${sh.color}" fill-opacity="${oledMode ? '0.13' : '0.09'}" stroke="${sh.color}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+          svg += `<rect x="${midX - 58}" y="${marginTop - 32}" width="116" height="20" rx="10" fill="${sh.badgeBg}"/>`;
+          svg += `<text x="${midX}" y="${marginTop - 18}" text-anchor="middle" font-family="${serifFont}" font-size="11.5" font-weight="700" fill="#ffffff">${sh.label}</text>`;
+        });
+      }
+
+      // Inlays
+      const singleDots = [3, 5, 7, 9, 15, 17, 19, 21];
+      singleDots.forEach(f => {
+        svg += `<circle cx="${getFretCenterX(f)}" cy="${marginTop + neckH / 2}" r="5.5" fill="${th.dotLight}"/>`;
+      });
+      svg += `<circle cx="${getFretCenterX(12)}" cy="${marginTop + stringGap * 1.5}" r="5.5" fill="${th.dot12}"/>`;
+      svg += `<circle cx="${getFretCenterX(12)}" cy="${marginTop + stringGap * 3.5}" r="5.5" fill="${th.dot12}"/>`;
+
+      // Trastes
+      for (let f = 1; f <= totalFrets; f++) {
+        const x = fretX[f];
+        svg += `<line x1="${x}" y1="${marginTop}" x2="${x}" y2="${marginTop + neckH}" stroke="${th.fretLine}" stroke-width="1.3"/>`;
+        const isDot = singleDots.includes(f) || f === 12;
+        svg += `<text x="${getFretCenterX(f)}" y="${marginTop + neckH + 22}" text-anchor="middle" font-family="${serifFont}" font-size="${isDot ? 13 : 11.5}" font-weight="${isDot ? 800 : 600}" fill="${isDot ? th.ink : th.muted}">${f}</text>`;
+      }
+      svg += `<text x="${getFretCenterX(0)}" y="${marginTop + neckH + 22}" text-anchor="middle" font-family="${serifFont}" font-size="11.5" font-weight="700" fill="${th.muted}">0</text>`;
+
+      // Cejuela
+      svg += `<line x1="${marginLeft}" y1="${marginTop - 1}" x2="${marginLeft}" y2="${marginTop + neckH + 1}" stroke="${th.nut}" stroke-width="5" stroke-linecap="square"/>`;
+
+      // Cuerdas
+      for (let s = 0; s < 6; s++) {
+        const y = getStringY(s);
+        const sw = 2.0 - s * 0.2;
+        svg += `<line x1="${marginLeft}" y1="${y}" x2="${curX}" y2="${y}" stroke="${th.stringLine}" stroke-width="${sw.toFixed(2)}"/>`;
+        svg += `<text x="16" y="${y + 4.5}" text-anchor="middle" font-family="${serifFont}" font-size="13.5" font-weight="800" fill="${th.inkStrong}">${STRING_NAMES[s]}</text>`;
+        if (mutedSet.has(s)) {
+          svg += `<text x="${marginLeft - 24}" y="${y + 5}" text-anchor="middle" font-family="${serifFont}" font-size="15" font-weight="800" fill="${th.mutedX}">X</text>`;
+        }
+      }
+
+      // Renderizado de Acordes / Progresiones con líneas automáticas
+      if (chordShapes && chordShapes.length) {
+        if (showVoiceLeading && chordShapes.length > 1) {
+          for (let i = 0; i < chordShapes.length - 1; i++) {
+            const a = chordShapes[i], b = chordShapes[i + 1];
+            const aRoot = a.notes.find(n => n.isRoot) || a.notes[0];
+            const bRoot = b.notes.find(n => n.isRoot) || b.notes[0];
+            const x1 = getFretCenterX(a.maxF) + 18;
+            const y1 = getStringY(aRoot.string);
+            const x2 = getFretCenterX(b.minF) - 18;
+            const y2 = getStringY(bRoot.string);
+            if (x2 > x1 + 6) {
+              const mx = (x1 + x2) / 2;
+              const my = Math.min(y1, y2) - 22;
+              svg += `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="${th.muted}" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#vlArrow)" opacity="0.85"/>`;
+            }
+          }
+        }
+
+        chordShapes.forEach(sh => {
+          const sortedNotes = [...sh.notes].sort((a, b) => a.string - b.string);
+
+          if (sh.barreFret !== null && sh.barreStrings && sh.barreStrings.length >= 2) {
+            const bx = getFretCenterX(sh.barreFret);
+            const minS = Math.min(...sh.barreStrings);
+            const maxS = Math.max(...sh.barreStrings);
+            const yTop = getStringY(maxS) - 14;
+            const yBot = getStringY(minS) + 14;
+            svg += `<rect x="${bx - 13}" y="${yTop}" width="26" height="${yBot - yTop}" rx="13" fill="${sh.color}" fill-opacity="0.28" stroke="${sh.color}" stroke-width="2"/>`;
+          }
+
+          if (showShapeLines && sortedNotes.length >= 2) {
+            const pts = sortedNotes.map(n => `${getFretCenterX(n.fret)},${getStringY(n.string)}`).join(' ');
+            svg += `<polyline points="${pts}" fill="none" stroke="${sh.color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>`;
+          }
+
+          sortedNotes.forEach(n => {
+            const cx = getFretCenterX(n.fret);
+            const cy = getStringY(n.string);
+            const label = `${n.deg}·${n.note}`;
+            const pillW = label.length >= 6 ? 35 : 32;
+            const pillH = 23;
+            const fontSize = label.length >= 6 ? 9.6 : (label.length === 5 ? 10.4 : 11.2);
+            const hlColors = getNotePillColors(n.deg, n.isRoot);
+            const hasIntervalHl = !n.isRoot && hlColors.fill !== th.pillBg;
+            const fill = n.isRoot ? sh.badgeBg : (hasIntervalHl ? hlColors.fill : th.pillBg);
+            const stroke = n.isRoot ? sh.border : (hasIntervalHl ? hlColors.stroke : sh.color);
+            const textFill = (n.isRoot || hasIntervalHl) ? '#ffffff' : th.pillText;
+
+            svg += `<rect x="${cx - pillW / 2}" y="${cy - pillH / 2}" width="${pillW}" height="${pillH}" rx="11.5" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
+            svg += `<text x="${cx}" y="${cy + 3.8}" text-anchor="middle" font-family="${serifFont}" font-size="${fontSize}" font-weight="700" fill="${textFill}">${label}</text>`;
+          });
+        });
+
+        svg += `</svg>`;
+        return svg;
+      }
+
+      // Modo Escalas / Fórmulas
+      const notesToDraw = exactNotes
+        ? exactNotes.map(n => ({ ...n, inFocus: true }))
+        : getWindowNotes(tones, 0, totalFrets, rootPc).map(n => ({
+            ...n,
+            inFocus: !highlightWin || (n.fret >= highlightWin[0] && n.fret <= highlightWin[1])
+          }));
+
+      notesToDraw.forEach(n => {
+        if (!n.inFocus && !showOutsideDimmed) return;
+        const cx = getFretCenterX(n.fret);
+        const cy = getStringY(n.string);
+        const label = `${n.deg}·${n.note}`;
+        const pillW = label.length >= 6 ? 35 : 32;
+        const pillH = 23;
+        const fontSize = label.length >= 6 ? 9.6 : (label.length === 5 ? 10.4 : 11.2);
+        const { fill, stroke, textFill } = getNotePillColors(n.deg, n.isRoot);
+        svg += `<g opacity="${n.inFocus ? '1' : '0.24'}">`;
+        svg += `<rect x="${cx - pillW / 2}" y="${cy - pillH / 2}" width="${pillW}" height="${pillH}" rx="11.5" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+        svg += `<text x="${cx}" y="${cy + 3.8}" text-anchor="middle" font-family="${serifFont}" font-size="${fontSize}" font-weight="700" fill="${textFill}">${label}</text>`;
+        svg += `</g>`;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function renderPart3Fretboard() {
+      const controlsEl = document.getElementById('fretboardControls');
+      const stageEl = document.getElementById('fretboardStage');
+      if (!controlsEl || !stageEl) return;
+
+      const isCrespo = fbState.source === 'crespo';
+      const isLatarski = fbState.source === 'latarski';
+      const isChords = fbState.source === 'chords';
+      const keyPc = isCrespo ? fbState.crespoKeyPc : (isLatarski ? currentLatarskiKeyPc : fbState.chordKeyPc);
+      const keyObj = LATARSKI_KEYS.find(k => k.pc === keyPc) || LATARSKI_KEYS[0];
+
+      let itemOptionsHtml = '';
+      if (isCrespo) {
+        CRESPO_LESSONS.forEach(lesson => {
+          itemOptionsHtml += `<optgroup label="Lección ${lesson.num}: ${lesson.title}">`;
+          lesson.items.forEach(it => {
+            const flatIdx = CRESPO_FLAT_ITEMS.findIndex(x => x.lessonNum === lesson.num && x.name === it.name);
+            itemOptionsHtml += `<option value="${flatIdx}" ${flatIdx === fbState.crespoIdx ? 'selected' : ''}>${it.name} (${transposeCrespoChordLabel(it.chord, keyObj.sym)})</option>`;
+          });
+          itemOptionsHtml += `</optgroup>`;
+        });
+      } else if (isLatarski) {
+        ['Mayor', 'Menor', 'Dominante', 'Suspendidos / Simétricos'].forEach(fam => {
+          itemOptionsHtml += `<optgroup label="${fam}">`;
+          LATARSKI_CHORDS.forEach((c, idx) => {
+            if (c.family === fam) {
+              itemOptionsHtml += `<option value="${idx}" ${idx === fbState.latarskiIdx ? 'selected' : ''}>p.${c.page} · ${keyObj.sym}${c.sym} — ${c.name} (${c.scale})</option>`;
+            }
+          });
+          itemOptionsHtml += `</optgroup>`;
+        });
+      } else {
+        itemOptionsHtml = (fbState.chordMode === 'single')
+          ? CHORD_BUILDER_TYPES.map(c => `<option value="${c.id}" ${c.id === fbState.chordTypeId ? 'selected' : ''}>${keyObj.sym}${c.sym} — ${c.name}</option>`).join('')
+          : CHORD_PROGRESSIONS.map(p => `<option value="${p.id}" ${p.id === fbState.progressionId ? 'selected' : ''}>${p.name}</option>`).join('');
+      }
+
+      let subControlsHtml = '';
+      if (isCrespo) {
+        const wins = getCrespoWindowsForKey(keyObj.pc);
+        const formulaBtns = [
+          { val: 'all', label: 'Todo el Diapasón (0–22)' },
+          ...wins.map((w, i) => ({ val: String(i + 1), label: `Fórmula ${i + 1} (Tr. ${w[0]}–${w[1]})` }))
+        ];
+        subControlsHtml = `
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">3. Seleccionar Fórmula de Néstor Crespo</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${formulaBtns.map(b => {
+                const act = fbState.crespoFormula === b.val;
+                return `<button type="button" data-fb-crespo-formula="${b.val}" class="px-3 py-1.5 rounded-lg text-xs border transition ${act ? 'bg-amber-700 text-white border-amber-700 font-bold' : 'bg-white text-slate-700 border-slate-300 hover:border-amber-600'}">${b.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (isLatarski) {
+        const forms = getLatarskiFiveForms(keyObj.pc);
+        const divisions = [
+          { val: 'chord',    label: '1. Forma de Acorde' },
+          { val: 'arpeggio', label: '2. Arpegio' },
+          { val: 'scale',    label: '3. Escala / Modo' }
+        ];
+        if (fbState.latarskiDivision === 'chord' && fbState.latarskiForm === 'all') fbState.latarskiForm = '1';
+        const formBtns = fbState.latarskiDivision === 'chord'
+          ? forms.map(fm => ({ val: String(fm.formNum), label: `Forma ${fm.formNum} (Tr. ${fm.win[0]}–${fm.win[1]})` }))
+          : [{ val: 'all', label: 'Todo el Diapasón (0–22)' }, ...forms.map(fm => ({ val: String(fm.formNum), label: `Forma ${fm.formNum} (Tr. ${fm.win[0]}–${fm.win[1]})` }))];
+
+        subControlsHtml = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">3. División de Don Latarski</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${divisions.map(d => {
+                  const act = fbState.latarskiDivision === d.val;
+                  return `<button type="button" data-fb-latarski-div="${d.val}" class="px-3 py-1.5 rounded-lg text-xs border transition ${act ? 'bg-amber-700 text-white border-amber-700 font-bold' : 'bg-white text-slate-700 border-slate-300 hover:border-amber-600'}">${d.label}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">4. Posición / Forma en el Mástil</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${formBtns.map(b => {
+                  const act = fbState.latarskiForm === b.val;
+                  return `<button type="button" data-fb-latarski-form="${b.val}" class="px-2.5 py-1.5 rounded-lg text-xs border transition ${act ? 'bg-slate-900 text-white border-slate-900 font-bold' : 'bg-white text-slate-700 border-slate-300 hover:border-amber-600'}">${b.label}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const voicingStyles = [
+          { val: 'open',    label: 'Cuerda Abierta (Open)' },
+          { val: 'triads',  label: 'Tríadas' },
+          { val: 'barre',   label: 'Acordes de Barra (Cejilla)' },
+          { val: 'seventh', label: 'Séptima (4 Notas)' }
+        ];
+        const stringSetBtns = [
+          { val: '1-3', label: 'Cuerdas 1–3' },
+          { val: '2-4', label: 'Cuerdas 2–4' },
+          { val: '3-5', label: 'Cuerdas 3–5' },
+          { val: '4-6', label: 'Cuerdas 4–6' }
+        ];
+
+        let customEditorHtml = '';
+        if (fbState.chordMode === 'progression' && fbState.progressionId === 'custom') {
+          customEditorHtml = `
+            <div class="mt-3 pt-3 border-t border-slate-200">
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Editar Progresión Personalizada (relativa a ${keyObj.name})</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                ${fbState.customProg.map((st, idx) => `
+                  <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg p-2">
+                    <span class="text-[11px] font-bold text-amber-800 w-5">${idx + 1}.</span>
+                    <select data-custom-semi="${idx}" class="flex-1 text-xs font-bold border border-slate-200 rounded px-1.5 py-1">
+                      ${LATARSKI_KEYS.map(k => `<option value="${k.pc}" ${((keyPc + st.semi) % 12) === k.pc ? 'selected' : ''}>${k.sym}</option>`).join('')}
+                    </select>
+                    <select data-custom-type="${idx}" class="flex-1 text-xs border border-slate-200 rounded px-1.5 py-1">
+                      ${CHORD_BUILDER_TYPES.map(ct => `<option value="${ct.id}" ${ct.id === st.typeId ? 'selected' : ''}>${ct.sym || 'Maj'}</option>`).join('')}
+                    </select>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        subControlsHtml = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-4">
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">3. Modo de Construcción</span>
+              <div class="inline-flex w-full rounded-lg bg-slate-200 p-1 text-xs font-bold">
+                <button type="button" data-fb-chord-mode="progression" class="flex-1 px-2.5 py-1.5 rounded-md transition ${fbState.chordMode === 'progression' ? 'bg-amber-700 text-white shadow-sm' : 'text-slate-700'}">Progresión</button>
+                <button type="button" data-fb-chord-mode="single" class="flex-1 px-2.5 py-1.5 rounded-md transition ${fbState.chordMode === 'single' ? 'bg-amber-700 text-white shadow-sm' : 'text-slate-700'}">Acorde Individual</button>
+              </div>
+            </div>
+            <div class="lg:col-span-8">
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">4. Tipo de Disposición (Voicing)</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${voicingStyles.map(vs => {
+                  const act = fbState.chordVoicingStyle === vs.val;
+                  return `<button type="button" data-fb-voicing-style="${vs.val}" class="px-3 py-1.5 rounded-lg text-xs border transition ${act ? 'bg-slate-900 text-white border-slate-900 font-bold' : 'bg-white text-slate-700 border-slate-300 hover:border-amber-600'}">${vs.label}</button>`;
+                }).join('')}
+              </div>
+              ${fbState.chordVoicingStyle === 'triads' ? `
+                <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-bold text-slate-500 mr-1">Grupo de cuerdas:</span>
+                  ${stringSetBtns.map(ss => {
+                    const act = fbState.triadStringSet === ss.val;
+                    return `<button type="button" data-fb-triad-set="${ss.val}" class="px-2 py-1 rounded text-[11px] border transition ${act ? 'bg-amber-700 text-white border-amber-700 font-bold' : 'bg-white text-slate-600 border-slate-300 hover:border-amber-600'}">${ss.label}</button>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+          ${customEditorHtml}
+          <div class="mt-3 pt-2.5 border-t border-slate-200 flex flex-wrap items-center gap-4 text-xs text-slate-700">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold">
+              <input id="fbShapeLinesCb" type="checkbox" class="rounded border-slate-300 text-amber-700" ${fbState.showShapeLines ? 'checked' : ''}>
+              <span>Líneas automáticas de forma (unir notas del acorde)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold">
+              <input id="fbVoiceLeadingCb" type="checkbox" class="rounded border-slate-300 text-amber-700" ${fbState.showVoiceLeading ? 'checked' : ''}>
+              <span>Líneas de enlace (voice leading) entre acordes</span>
+            </label>
+          </div>
+        `;
+      }
+
+      controlsEl.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <div class="md:col-span-5">
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">1. Seleccionar Parte / Herramienta</span>
+            <div class="inline-flex w-full rounded-lg bg-slate-200 p-1 text-xs font-bold">
+              <button type="button" data-fb-source="crespo" class="flex-1 px-2 py-1.5 rounded-md transition ${isCrespo ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-700'}">Néstor Crespo</button>
+              <button type="button" data-fb-source="latarski" class="flex-1 px-2 py-1.5 rounded-md transition ${isLatarski ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-700'}">Don Latarski</button>
+              <button type="button" data-fb-source="chords" class="flex-1 px-2 py-1.5 rounded-md transition ${isChords ? 'bg-amber-700 text-white shadow-sm' : 'text-slate-700'}">Acordes / Progres.</button>
+            </div>
+          </div>
+          <div class="md:col-span-4">
+            <label for="fbItemSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">2. Seleccionar ${isCrespo ? 'Escala / Arpegio / Tríada' : (isLatarski ? 'Tipo de Acorde (37 fichas)' : (fbState.chordMode === 'single' ? 'Acorde' : 'Progresión Armónica'))}</label>
+            <select id="fbItemSelect" class="w-full text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-600">${itemOptionsHtml}</select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="fbKeySelect" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Tonalidad</label>
+            <select id="fbKeySelect" class="w-full text-sm font-bold text-amber-900 bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-600">
+              ${LATARSKI_KEYS.map(k => `<option value="${k.pc}" ${k.pc === keyPc ? 'selected' : ''}>${k.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-200">${subControlsHtml}</div>
+        ${(isCrespo && fbState.crespoFormula !== 'all') || (isLatarski && fbState.latarskiDivision !== 'chord' && fbState.latarskiForm !== 'all') ? `
+          <div class="pt-2 flex items-center gap-2 text-xs text-slate-600">
+            <input id="fbDimCheckbox" type="checkbox" class="rounded border-slate-300 text-amber-700" ${fbState.showOutsideDimmed ? 'checked' : ''}>
+            <label for="fbDimCheckbox" class="cursor-pointer select-none">Mostrar atenuado el resto de notas del mástil fuera de la fórmula seleccionada</label>
+          </div>
+        ` : ''}
+      `;
+
+      let titleText = '', subtitleText = '', staffChordLabel = '';
+      let displayTones = [], chordDegsSet = new Set();
+      let highlightWin = null, highlightLabel = '', exactNotes = null, mutedStrings = [], chordShapes = null;
+      let progressionBarHtml = '', staffSectionHtml = '';
+
+      if (isCrespo) {
+        const item = CRESPO_FLAT_ITEMS[fbState.crespoIdx] || CRESPO_FLAT_ITEMS[0];
+        displayTones = transposeCrespoTones(item.tones, keyObj.pc);
+        chordDegsSet = new Set(item.chordDegs);
+        titleText = `${item.name} en ${keyObj.name}`;
+        subtitleText = `Parte I · Lección ${item.lessonNum} · ${displayTones.map(t => `${t.deg}·${t.note}`).join(' · ')}`;
+        staffChordLabel = `${keyObj.sym} · ${item.name}`;
+        if (fbState.crespoFormula !== 'all') {
+          const fIdx = parseInt(fbState.crespoFormula, 10) - 1;
+          const wins = getCrespoWindowsForKey(keyObj.pc);
+          highlightWin = wins[fIdx] || wins[0];
+          highlightLabel = `Fórmula ${fIdx + 1} (Trastes ${highlightWin[0]}–${highlightWin[1]} · ${toRoman(highlightWin[0])})`;
+        }
+      } else if (isLatarski) {
+        const chord = LATARSKI_CHORDS[fbState.latarskiIdx] || LATARSKI_CHORDS[0];
+        const arpTones = buildTransposedTones(chord.arp, keyObj.pc, keyObj.preferFlats);
+        const scaleTones = buildTransposedTones(LATARSKI_SCALES[chord.scale] || LATARSKI_SCALES['Ionian'], keyObj.pc, keyObj.preferFlats);
+        const forms = getLatarskiFiveForms(keyObj.pc);
+        const fullSym = `${keyObj.sym}${chord.sym}`;
+        chordDegsSet = new Set(arpTones.map(t => t.deg));
+
+        if (fbState.latarskiDivision === 'chord') {
+          const fIdx = Math.max(0, Math.min(4, (parseInt(fbState.latarskiForm, 10) || 1) - 1));
+          const fm = forms[fIdx];
+          const built = buildChordVoicing(arpTones, fm.win[0], fm.win[1], keyObj.pc, fm.bassString);
+          displayTones = arpTones;
+          exactNotes = built.notesList;
+          mutedStrings = built.mutedStrings;
+          highlightWin = fm.win;
+          highlightLabel = `Forma ${fm.formNum} · Acorde ${fullSym} (Trastes ${fm.win[0]}–${fm.win[1]})`;
+          titleText = `${chord.name} (${fullSym}) — Forma de Acorde ${fm.formNum}`;
+          subtitleText = `Parte II (p.${chord.page}) · Voicing de acorde · Cuerdas con X se silencian · ${arpTones.map(t => `${t.deg}·${t.note}`).join(' · ')}`;
+          staffChordLabel = `${fullSym} (Acorde)`;
+        } else if (fbState.latarskiDivision === 'arpeggio') {
+          displayTones = arpTones;
+          titleText = `${chord.name} (${fullSym}) — Arpegio`;
+          subtitleText = `Parte II (p.${chord.page}) · Arpegio completo · ${arpTones.map(t => `${t.deg}·${t.note}`).join(' · ')}`;
+          staffChordLabel = `${fullSym} (Arpegio)`;
+          if (fbState.latarskiForm !== 'all') {
+            const fm = forms[parseInt(fbState.latarskiForm, 10) - 1] || forms[0];
+            highlightWin = fm.win;
+            highlightLabel = `Forma ${fm.formNum} · Arpegio ${fullSym} (Trastes ${fm.win[0]}–${fm.win[1]})`;
+          }
+        } else {
+          displayTones = scaleTones;
+          titleText = `${chord.name} (${fullSym}) — Escala / Modo: ${chord.scale}`;
+          subtitleText = `Parte II (p.${chord.page}) · Escala ${chord.scale} · ${scaleTones.map(t => `${t.deg}·${t.note}`).join(' · ')}`;
+          staffChordLabel = `${fullSym} · ${chord.scale}`;
+          if (fbState.latarskiForm !== 'all') {
+            const fm = forms[parseInt(fbState.latarskiForm, 10) - 1] || forms[0];
+            highlightWin = fm.win;
+            highlightLabel = `Forma ${fm.formNum} · ${chord.scale} (Trastes ${fm.win[0]}–${fm.win[1]})`;
+          }
+        }
+      } else {
+        const styleNames = {
+          open: 'Cuerda Abierta (Open)',
+          triads: `Tríadas (Cuerdas ${fbState.triadStringSet})`,
+          barre: 'Acordes de Barra (Cejilla)',
+          seventh: 'Acordes de Séptima (4 Notas)'
+        };
+        if (fbState.chordMode === 'single') {
+          const built = buildSingleChordShapes(fbState.chordTypeId, keyObj.pc, fbState.chordVoicingStyle, fbState.triadStringSet);
+          chordShapes = built.shapes;
+          displayTones = built.tones;
+          chordDegsSet = new Set(built.tones.map(t => t.deg));
+          if (chordShapes.length === 1) mutedStrings = chordShapes[0].mutedStrings || [];
+          titleText = `${built.chordObj.name} (${built.fullSym}) — ${styleNames[fbState.chordVoicingStyle]}`;
+          subtitleText = `Notas: ${built.tones.map(t => `${t.deg}·${t.note}`).join(' · ')} · ${chordShapes.length} posición(es) conectadas con líneas automáticas`;
+          staffChordLabel = built.fullSym;
+        } else {
+          const built = buildProgressionShapes(fbState.progressionId, keyObj.pc, fbState.chordVoicingStyle, fbState.triadStringSet);
+          const allShapes = built.shapes;
+          if (fbState.progActiveStep !== 'all' && parseInt(fbState.progActiveStep, 10) >= allShapes.length) {
+            fbState.progActiveStep = 'all';
+          }
+          chordShapes = fbState.progActiveStep === 'all'
+            ? allShapes
+            : [allShapes[parseInt(fbState.progActiveStep, 10)]].filter(Boolean);
+
+          if (chordShapes.length === 1) mutedStrings = chordShapes[0].mutedStrings || [];
+          const activeShape = chordShapes[0] || allShapes[0];
+          displayTones = activeShape ? activeShape.tones : [];
+          chordDegsSet = new Set(displayTones.map(t => t.deg));
+          titleText = `Progresión ${built.progName} en ${keyObj.name}`;
+          subtitleText = `${styleNames[fbState.chordVoicingStyle]} · ${allShapes.map(s => s.fullSym).join(' → ')}`;
+
+          progressionBarHtml = `
+            <div class="no-print flex flex-wrap items-center gap-2 mb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Enfocar acorde:</span>
+              <button type="button" data-fb-prog-step="all" class="px-3 py-1 rounded-full text-xs font-bold border transition ${fbState.progActiveStep === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300'}">Todos (${allShapes.length})</button>
+              ${allShapes.map((sh, idx) => {
+                const act = fbState.progActiveStep === String(idx);
+                return `<button type="button" data-fb-prog-step="${idx}" class="px-3 py-1 rounded-full text-xs font-bold border transition" style="${act ? `background:${sh.badgeBg};color:#fff;border-color:${sh.border};` : `border-color:${sh.color};color:${sh.color};`}">${sh.label}</button>`;
+              }).join('')}
+            </div>
+          `;
+
+          staffSectionHtml = `
+            <div class="avoid-break">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Progresión en Pentagrama Rítmico</div>
+              <div class="staff-container">${renderRhythmStaffSVG(allShapes.map(s => ({ chord: s.fullSym, scale: s.roman })), `${built.progName} en ${keyObj.name}`)}</div>
+            </div>
+          `;
+        }
+      }
+
+      const neckSvg = renderHorizontalFretboardSVG({
+        tones: displayTones, rootPc: keyObj.pc,
+        highlightWin, highlightLabel, exactNotes, mutedStrings,
+        showOutsideDimmed: fbState.showOutsideDimmed,
+        chordShapes, showShapeLines: fbState.showShapeLines, showVoiceLeading: fbState.showVoiceLeading
+      });
+
+      if (!staffSectionHtml && displayTones.length) {
+        staffSectionHtml = `
+          <div class="avoid-break">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Estructura en Pentagrama</div>
+            <div class="staff-container">${renderStructureStaffSVG(displayTones, staffChordLabel, chordDegsSet, keyObj.pc)}</div>
+          </div>
+        `;
+      }
+
+      stageEl.innerHTML = `
+        <div class="border-b border-slate-200 pb-3 mb-4">
+          <h3 class="text-2xl font-extrabold text-slate-900">${titleText}</h3>
+          <p class="text-xs text-slate-600 mt-0.5">${subtitleText}</p>
+        </div>
+        ${progressionBarHtml}
+        <div class="fretboard-full-wrap bg-white border border-slate-200 rounded-xl mb-5">${neckSvg}</div>
+        ${staffSectionHtml}
+      `;
+
+      // Listeners dinámicos de Parte III
+      const itemSel = document.getElementById('fbItemSelect');
+      if (itemSel) {
+        itemSel.addEventListener('change', e => {
+          if (fbState.source === 'crespo') fbState.crespoIdx = parseInt(e.target.value, 10);
+          else if (fbState.source === 'latarski') fbState.latarskiIdx = parseInt(e.target.value, 10);
+          else if (fbState.chordMode === 'single') fbState.chordTypeId = e.target.value;
+          else { fbState.progressionId = e.target.value; fbState.progActiveStep = 'all'; }
+          renderPart3Fretboard();
+          rebuildSidebarAndQuickJump();
+        });
+      }
+
+      const keySel = document.getElementById('fbKeySelect');
+      if (keySel) {
+        keySel.addEventListener('change', e => {
+          const pc = parseInt(e.target.value, 10);
+          if (fbState.source === 'crespo') {
+            fbState.crespoKeyPc = pc;
+            currentCrespoKeyPc = pc;
+            const p1Sel = document.getElementById('crespoKeySelect');
+            if (p1Sel) p1Sel.value = String(pc);
+            renderAllLessons();
+          } else if (fbState.source === 'latarski') {
+            currentLatarskiKeyPc = pc;
+            const p2Sel = document.getElementById('latarskiKeySelect');
+            if (p2Sel) p2Sel.value = String(pc);
+            renderLatarskiBook();
+          } else {
+            fbState.chordKeyPc = pc;
+          }
+          renderInteractivePanels();
+          renderPart3Fretboard();
+          rebuildSidebarAndQuickJump();
+        });
+      }
+
+      const dimCb = document.getElementById('fbDimCheckbox');
+      if (dimCb) dimCb.addEventListener('change', e => { fbState.showOutsideDimmed = e.target.checked; renderPart3Fretboard(); });
+
+      const shapeLinesCb = document.getElementById('fbShapeLinesCb');
+      if (shapeLinesCb) shapeLinesCb.addEventListener('change', e => { fbState.showShapeLines = e.target.checked; renderPart3Fretboard(); });
+
+      const vlCb = document.getElementById('fbVoiceLeadingCb');
+      if (vlCb) vlCb.addEventListener('change', e => { fbState.showVoiceLeading = e.target.checked; renderPart3Fretboard(); });
+
+      document.querySelectorAll('[data-custom-semi]').forEach(sel => {
+        sel.addEventListener('change', e => {
+          const idx = parseInt(e.target.dataset.customSemi, 10);
+          const targetPc = parseInt(e.target.value, 10);
+          fbState.customProg[idx].semi = ((targetPc - fbState.chordKeyPc) % 12 + 12) % 12;
+          renderPart3Fretboard();
+        });
+      });
+
+      document.querySelectorAll('[data-custom-type]').forEach(sel => {
+        sel.addEventListener('change', e => {
+          const idx = parseInt(e.target.dataset.customType, 10);
+          fbState.customProg[idx].typeId = e.target.value;
+          renderPart3Fretboard();
+        });
+      });
+    }
+
+    /* =========================================================================
+       10. PANELES INTERACTIVOS GLOBALES, SIDEBAR, NAVEGACIÓN Y TEMA OLED
+       ========================================================================= */
+    function buildInteractivePanelHTML() {
+      const t = TUNINGS.find(x => x.id === currentTuningId) || TUNINGS[0];
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3.5">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Afinación de Guitarra</span>
+              <span class="text-xs font-bold text-amber-800 font-mono-tab">${t.name} · ${t.strings.join(' ')}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${TUNINGS.map(tu => {
+                const act = tu.id === currentTuningId;
+                return `<button type="button" data-tuning-id="${tu.id}" class="px-2.5 py-1.5 rounded-lg text-xs border transition ${act ? 'bg-slate-900 text-white border-slate-900 font-bold shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:border-amber-600'}">${tu.name} <span class="font-mono-tab opacity-75 ml-1">${tu.strings.join(' ')}</span></button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Resaltar Intervalos en Todas las Fórmulas</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-hl-preset="all" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition">Todas (3·5·7)</button>
+                <button type="button" data-hl-preset="none" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-white border border-slate-300 hover:border-slate-400 text-slate-700 transition">Limpiar</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-white" style="background:#9a3412;">● Tónica (1 / T)</span>
+              <button type="button" data-hl-interval="third" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition" style="${highlightIntervals.third ? 'background:#1d4ed8;color:#fff;border-color:#1e40af;' : 'border-color:#1d4ed8;color:#1d4ed8;'}">● 3.ª (3 / b3)</button>
+              <button type="button" data-hl-interval="fifth" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition" style="${highlightIntervals.fifth ? 'background:#047857;color:#fff;border-color:#065f46;' : 'border-color:#047857;color:#047857;'}">● 5.ª (5 / b5 / #5)</button>
+              <button type="button" data-hl-interval="seventh" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition" style="${highlightIntervals.seventh ? 'background:#6d28d9;color:#fff;border-color:#5b21b6;' : 'border-color:#6d28d9;color:#6d28d9;'}">● 7.ª (7 / b7 / bb7)</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInteractivePanels() {
+      const html = buildInteractivePanelHTML();
+      ['interactivePanelPart1', 'interactivePanelPart2', 'interactivePanelPart3'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+
+      const t = TUNINGS.find(x => x.id === currentTuningId) || TUNINGS[0];
+      const legendBadges = [
+        'Tónica (Ámbar)',
+        highlightIntervals.third ? '3.ª (Azul)' : null,
+        highlightIntervals.fifth ? '5.ª (Esmeralda)' : null,
+        highlightIntervals.seventh ? '7.ª (Púrpura)' : null
+      ].filter(Boolean).join(' · ');
+
+      const k1 = LATARSKI_KEYS.find(k => k.pc === currentCrespoKeyPc) || LATARSKI_KEYS[0];
+      const k2 = LATARSKI_KEYS.find(k => k.pc === currentLatarskiKeyPc) || LATARSKI_KEYS[0];
+      const fbKeyPc = fbState.source === 'crespo' ? fbState.crespoKeyPc : (fbState.source === 'latarski' ? currentLatarskiKeyPc : fbState.chordKeyPc);
+      const k3 = LATARSKI_KEYS.find(k => k.pc === fbKeyPc) || LATARSKI_KEYS[0];
+
+      const pm1 = document.getElementById('printMetaPart1');
+      if (pm1) pm1.innerHTML = `<span><strong>Afinación:</strong> ${t.name} (${t.strings.join(' ')}) · <strong>Tonalidad:</strong> ${k1.name}</span><span>${legendBadges}</span>`;
+      const pm2 = document.getElementById('printMetaPart2');
+      if (pm2) pm2.innerHTML = `<span><strong>Afinación:</strong> ${t.name} (${t.strings.join(' ')}) · <strong>Tonalidad:</strong> ${k2.name}</span><span>${legendBadges}</span>`;
+      const pm3 = document.getElementById('printMetaPart3');
+      if (pm3) pm3.innerHTML = `<span><strong>Afinación:</strong> ${t.name} (${t.strings.join(' ')}) · <strong>Tonalidad:</strong> ${k3.name}</span><span>${legendBadges}</span>`;
+    }
+
+    function rebuildSidebarAndQuickJump() {
+      const navEl = document.getElementById('sidebarLinks');
+      const selectEl = document.getElementById('quickJumpSelect');
+      if (!navEl || !selectEl) return;
+
+      let entries = [];
+      if (activePart === 1) {
+        entries = [
+          { id: 'sec-cover', label: 'Portada · Néstor Crespo' },
+          ...CRESPO_LESSONS.map(l => ({ id: `sec-lesson-${l.num}`, label: `Lección ${l.num} · ${l.title}` })),
+          { id: 'sec-lesson-20', label: 'Lección 20 · Cuadro Maestro y Ej. 20' },
+          { id: 'sec-appendix', label: 'Apéndice · 55 Tracks de Audio' }
+        ];
+      } else if (activePart === 2) {
+        const keyObj = LATARSKI_KEYS.find(k => k.pc === currentLatarskiKeyPc) || LATARSKI_KEYS[0];
+        entries = [
+          { id: 'sec-latarski-cover', label: 'Portada · Don Latarski (37 Acordes)' },
+          ...LATARSKI_CHORDS.map(c => ({ id: `sec-latarski-${c.page}`, label: `p.${c.page} · ${keyObj.sym}${c.sym} (${c.name})` }))
+        ];
+      } else {
+        if (fbState.source === 'crespo') {
+          entries = CRESPO_FLAT_ITEMS.map((it, idx) => ({ id: `fb-crespo-${idx}`, label: `L.${it.lessonNum} · ${it.name}` }));
+        } else if (fbState.source === 'latarski') {
+          const keyObj = LATARSKI_KEYS.find(k => k.pc === currentLatarskiKeyPc) || LATARSKI_KEYS[0];
+          entries = LATARSKI_CHORDS.map((c, idx) => ({ id: `fb-latarski-${idx}`, label: `p.${c.page} · ${keyObj.sym}${c.sym} (${c.name})` }));
+        } else if (fbState.chordMode === 'progression') {
+          entries = CHORD_PROGRESSIONS.map(p => ({ id: `fb-prog-${p.id}`, label: `Prog. · ${p.name}` }));
+        } else {
+          const keyObj = LATARSKI_KEYS.find(k => k.pc === fbState.chordKeyPc) || LATARSKI_KEYS[0];
+          entries = CHORD_BUILDER_TYPES.map(c => ({ id: `fb-chord-${c.id}`, label: `${keyObj.sym}${c.sym} · ${c.name}` }));
+        }
+      }
+
+      const activeId = activePart === 3
+        ? (fbState.source === 'crespo'
+            ? `fb-crespo-${fbState.crespoIdx}`
+            : (fbState.source === 'latarski'
+                ? `fb-latarski-${fbState.latarskiIdx}`
+                : (fbState.chordMode === 'progression' ? `fb-prog-${fbState.progressionId}` : `fb-chord-${fbState.chordTypeId}`)))
+        : currentSectionByPart[activePart];
+
+      selectEl.innerHTML = entries.map(en => `<option value="${en.id}" ${en.id === activeId ? 'selected' : ''}>${en.label}</option>`).join('');
+
+      navEl.innerHTML = entries.map(en => {
+        const isAct = en.id === activeId;
+        return `<button type="button" data-jump-id="${en.id}" class="sidebar-link w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition border-l-2 ${isAct ? 'sidebar-link-active bg-amber-50 text-amber-900 font-bold border-amber-700' : 'text-slate-700 hover:bg-slate-100 border-transparent'}">${en.label}</button>`;
+      }).join('');
+    }
+
+    function applyViewModeVisibility() {
+      const containerId = activePart === 1 ? 'part1Container' : (activePart === 2 ? 'part2Container' : 'part3Container');
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const sections = container.querySelectorAll('section[data-part]');
+      sections.forEach(sec => {
+        if (activePart === 3 || viewMode === 'all') {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.toggle('hidden', sec.id !== currentSectionByPart[activePart]);
+        }
+      });
+    }
+
+    function switchPart(partNum) {
+      activePart = partNum;
+      document.getElementById('part1Container').classList.toggle('part-hidden', partNum !== 1);
+      document.getElementById('part2Container').classList.toggle('part-hidden', partNum !== 2);
+      document.getElementById('part3Container').classList.toggle('part-hidden', partNum !== 3);
+
+      const mapBtn = { 1: 'btnPart1', 2: 'btnPart2', 3: 'btnPart3' };
+      [1, 2, 3].forEach(n => {
+        const b = document.getElementById(mapBtn[n]);
+        if (!b) return;
+        b.className = n === partNum
+          ? 'px-2.5 py-1.5 rounded-md transition bg-amber-700 text-white shadow-sm'
+          : 'px-2.5 py-1.5 rounded-md transition text-slate-300 hover:text-white';
+      });
+
+      const sub = document.getElementById('headerSubtitle');
+      if (sub) {
+        sub.textContent = partNum === 1
+          ? 'Parte I: Escalas & Arpegios (Néstor Crespo) · 20 Lecciones + 55 Tracks'
+          : (partNum === 2
+              ? 'Parte II: Arpeggios for Guitar (Don Latarski) · 37 Tipos de Acorde'
+              : 'Parte III: Diapasón Completo (22 Trastes) · Fórmulas, Divisiones y Progresiones');
+      }
+
+      const vGroup = document.getElementById('viewModeGroup');
+      if (vGroup) vGroup.classList.toggle('hidden', partNum === 3);
+
+      applyViewModeVisibility();
+      rebuildSidebarAndQuickJump();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToSection(targetId) {
+      if (activePart === 3) {
+        if (targetId.startsWith('fb-crespo-')) {
+          fbState.source = 'crespo';
+          fbState.crespoIdx = parseInt(targetId.replace('fb-crespo-', ''), 10) || 0;
+        } else if (targetId.startsWith('fb-latarski-')) {
+          fbState.source = 'latarski';
+          fbState.latarskiIdx = parseInt(targetId.replace('fb-latarski-', ''), 10) || 0;
+        } else if (targetId.startsWith('fb-prog-')) {
+          fbState.source = 'chords';
+          fbState.chordMode = 'progression';
+          fbState.progressionId = targetId.replace('fb-prog-', '');
+          fbState.progActiveStep = 'all';
+        } else if (targetId.startsWith('fb-chord-')) {
+          fbState.source = 'chords';
+          fbState.chordMode = 'single';
+          fbState.chordTypeId = targetId.replace('fb-chord-', '');
+        }
+        renderPart3Fretboard();
+        rebuildSidebarAndQuickJump();
+        return;
+      }
+
+      currentSectionByPart[activePart] = targetId;
+      applyViewModeVisibility();
+      rebuildSidebarAndQuickJump();
+      const el = document.getElementById(targetId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function rerenderEverything() {
+      renderInteractivePanels();
+      renderAllLessons();
+      renderLatarskiBook();
+      renderPart3Fretboard();
+      rebuildSidebarAndQuickJump();
+    }
+
+    function setOledMode(enabled, persist = true) {
+      oledMode = !!enabled;
+      document.body.classList.toggle('oled-mode', oledMode);
+      const btn = document.getElementById('toggleOledBtn');
+      if (btn) btn.textContent = oledMode ? '☀️ Modo Claro' : '🌙 Midnight OLED';
+      if (persist) {
+        try { localStorage.setItem('guitar_book_oled', oledMode ? '1' : '0'); } catch (_) {}
+      }
+      rerenderEverything();
+    }
+
+    /* =========================================================================
+       11. INICIALIZACIÓN Y EVENTOS
+       ========================================================================= */
+    function initUI() {
+      try {
+        // Poblar selectores de tonalidad
+        const keyOpts = LATARSKI_KEYS.map(k => `<option value="${k.pc}">${k.name}</option>`).join('');
+        const cKeySel = document.getElementById('crespoKeySelect');
+        const lKeySel = document.getElementById('latarskiKeySelect');
+        if (cKeySel) {
+          cKeySel.innerHTML = keyOpts;
+          cKeySel.value = String(currentCrespoKeyPc);
+          cKeySel.addEventListener('change', e => {
+            currentCrespoKeyPc = parseInt(e.target.value, 10);
+            fbState.crespoKeyPc = currentCrespoKeyPc;
+            renderInteractivePanels();
+            renderAllLessons();
+            renderPart3Fretboard();
+          });
+        }
+        if (lKeySel) {
+          lKeySel.innerHTML = keyOpts;
+          lKeySel.value = String(currentLatarskiKeyPc);
+          lKeySel.addEventListener('change', e => {
+            currentLatarskiKeyPc = parseInt(e.target.value, 10);
+            renderInteractivePanels();
+            renderLatarskiBook();
+            renderPart3Fretboard();
+            rebuildSidebarAndQuickJump();
+          });
+        }
+
+        // Botones de barra superior
+        document.getElementById('btnPart1').addEventListener('click', () => switchPart(1));
+        document.getElementById('btnPart2').addEventListener('click', () => switchPart(2));
+        document.getElementById('btnPart3').addEventListener('click', () => switchPart(3));
+
+        document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+          document.body.classList.toggle('sidebar-collapsed');
+        });
+
+        document.getElementById('btnViewAll').addEventListener('click', () => {
+          viewMode = 'all';
+          document.getElementById('btnViewAll').className = 'px-2.5 py-1.5 rounded-md transition bg-slate-700 text-white';
+          document.getElementById('btnViewSingle').className = 'px-2.5 py-1.5 rounded-md transition text-slate-400 hover:text-white';
+          applyViewModeVisibility();
+        });
+
+        document.getElementById('btnViewSingle').addEventListener('click', () => {
+          viewMode = 'single';
+          document.getElementById('btnViewSingle').className = 'px-2.5 py-1.5 rounded-md transition bg-slate-700 text-white';
+          document.getElementById('btnViewAll').className = 'px-2.5 py-1.5 rounded-md transition text-slate-400 hover:text-white';
+          applyViewModeVisibility();
+        });
+
+        document.getElementById('quickJumpSelect').addEventListener('change', e => {
+          jumpToSection(e.target.value);
+        });
+
+        document.getElementById('toggleOledBtn').addEventListener('click', () => {
+          setOledMode(!oledMode, true);
+        });
+
+        // Imprimir / PDF siempre en fondo blanco limpio
+        document.getElementById('printPdfBtn').addEventListener('click', () => {
+          const wasOled = oledMode;
+          if (wasOled) setOledMode(false, false);
+          setTimeout(() => {
+            window.print();
+            if (wasOled) setTimeout(() => setOledMode(true, false), 300);
+          }, 120);
+        });
+
+        // Delegación global de clics
+        document.addEventListener('click', e => {
+          const jumpBtn = e.target.closest('[data-jump-id]');
+          if (jumpBtn) {
+            jumpToSection(jumpBtn.dataset.jumpId);
+            return;
+          }
+
+          if (e.target.closest('#toggleAnswersBtn')) {
+            showL20Answers = !showL20Answers;
+            renderAllLessons();
+            return;
+          }
+
+          const tuningBtn = e.target.closest('[data-tuning-id]');
+          if (tuningBtn) {
+            applyTuning(tuningBtn.dataset.tuningId);
+            rerenderEverything();
+            return;
+          }
+
+          const hlBtn = e.target.closest('[data-hl-interval]');
+          if (hlBtn) {
+            const k = hlBtn.dataset.hlInterval;
+            highlightIntervals[k] = !highlightIntervals[k];
+            rerenderEverything();
+            return;
+          }
+
+          const hlPreset = e.target.closest('[data-hl-preset]');
+          if (hlPreset) {
+            const on = hlPreset.dataset.hlPreset === 'all';
+            highlightIntervals.third = on;
+            highlightIntervals.fifth = on;
+            highlightIntervals.seventh = on;
+            rerenderEverything();
+            return;
+          }
+
+          const fbSrc = e.target.closest('[data-fb-source]');
+          if (fbSrc) {
+            fbState.source = fbSrc.dataset.fbSource;
+            renderPart3Fretboard();
+            rebuildSidebarAndQuickJump();
+            return;
+          }
+
+          const fbCF = e.target.closest('[data-fb-crespo-formula]');
+          if (fbCF) {
+            fbState.crespoFormula = fbCF.dataset.fbCrespoFormula;
+            renderPart3Fretboard();
+            return;
+          }
+
+          const fbLD = e.target.closest('[data-fb-latarski-div]');
+          if (fbLD) {
+            fbState.latarskiDivision = fbLD.dataset.fbLatarskiDiv;
+            renderPart3Fretboard();
+            return;
+          }
+
+          const fbLF = e.target.closest('[data-fb-latarski-form]');
+          if (fbLF) {
+            fbState.latarskiForm = fbLF.dataset.fbLatarskiForm;
+            renderPart3Fretboard();
+            return;
+          }
+
+          const fbCM = e.target.closest('[data-fb-chord-mode]');
+          if (fbCM) {
+            fbState.chordMode = fbCM.dataset.fbChordMode;
+            fbState.progActiveStep = 'all';
+            renderPart3Fretboard();
+            rebuildSidebarAndQuickJump();
+            return;
+          }
+
+          const fbVS = e.target.closest('[data-fb-voicing-style]');
+          if (fbVS) {
+            fbState.chordVoicingStyle = fbVS.dataset.fbVoicingStyle;
+            renderPart3Fretboard();
+            return;
+          }
+
+          const fbTS = e.target.closest('[data-fb-triad-set]');
+          if (fbTS) {
+            fbState.triadStringSet = fbTS.dataset.fbTriadSet;
+            renderPart3Fretboard();
+            return;
+          }
+
+          const fbPS = e.target.closest('[data-fb-prog-step]');
+          if (fbPS) {
+            fbState.progActiveStep = fbPS.dataset.fbProgStep;
+            renderPart3Fretboard();
+            return;
+          }
+        });
+
+        // Restaurar preferencia OLED o renderizar inicialmente
+        let savedOled = false;
+        try { savedOled = localStorage.getItem('guitar_book_oled') === '1'; } catch (_) {}
+        if (savedOled) {
+          setOledMode(true, false);
+        } else {
+          rerenderEverything();
+        }
+      } catch (err) {
+        console.error('Error al inicializar la Biblioteca de Estudio:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initUI);
+  })();
+  </script>
+</body>
+</html>
