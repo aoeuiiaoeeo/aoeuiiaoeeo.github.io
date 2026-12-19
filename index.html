@@ -7331,6 +7331,7 @@
         currentInstrument = savedInst === 'piano' ? 'piano' : 'guitar';
         setOledMode(savedOled, false);
         setInstrument(currentInstrument, false);
+        initPdfsModal();
       } catch (err) {
         console.error('Error al inicializar la Biblioteca de Estudio:', err);
       }
